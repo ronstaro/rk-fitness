@@ -2470,6 +2470,10 @@ body.ltr .today-card.warn-border { border-right: none; border-left: 3px solid #F
 .live-focus-head strong { display: block; font-size: 17px; line-height: 1.25; }
 .live-focus-head p { margin-top: 2px; color: var(--gray-600); font-size: 12.5px; }
 .live-coach { margin-top: 8px; color: var(--gray-600); font-size: 12.5px; white-space: pre-wrap; }
+.live-last-feedback { margin-top: 8px; padding: 8px 10px; border-inline-start: 3px solid var(--burg); border-radius: 8px; background: var(--burg-pale); }
+.live-last-feedback strong { display: block; color: var(--burg); font-size: 11px; }
+.live-last-feedback p { margin: 3px 0 0; color: var(--gray-900); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.live-group-member .live-last-feedback { margin-top: 4px; }
 .live-prev { margin-top: 8px; padding: 6px 10px; border-radius: 9px; background: var(--gray-50); color: var(--gray-400); font-size: 12px; }
 .live-prev bdi { color: var(--gray-600); font-weight: 600; }
 /* The "previous" line opens the exercise history; it stays one quiet line. */

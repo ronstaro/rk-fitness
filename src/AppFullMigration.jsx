@@ -27,7 +27,7 @@ import {
   writeNavigation,
 } from "./lib/navigationMemory.js";
 import { syncPushSubscription } from "./lib/pushNotifications.js";
-import { buildExerciseHistory, buildWorkoutComparisons, compareTopSets, comparisonTagText, detectRecord, exerciseNameKey, recordText, topSet, topSetText } from "./lib/exerciseProgress.js";
+import { buildExerciseHistory, buildWorkoutComparisons, compareTopSets, comparisonTagText, detectRecord, exerciseNameKey, latestTrainerFeedback, recordText, topSet, topSetText } from "./lib/exerciseProgress.js";
 import { GROUP_LETTERS, buildRoundUnits, groupLabel, groupRestSeconds, roundProgress } from "./lib/exerciseGroups.js";
 import {
   autoFocusUnitKey,
@@ -2250,7 +2250,7 @@ function Workout() {
     setExerciseHistory((current) => ({ ...current, [key]: { status: "loading", sessions: [], truncated: false } }));
     try {
       const { rows, truncated } = await fetchExerciseHistory({ traineeId, exerciseName });
-      setExerciseHistory((current) => ({ ...current, [key]: { status: "ready", sessions: buildExerciseHistory(rows, exerciseName), truncated } }));
+      setExerciseHistory((current) => ({ ...current, [key]: { status: "ready", sessions: buildExerciseHistory(rows, exerciseName), feedback: latestTrainerFeedback(rows, exerciseName), truncated } }));
     } catch (error) {
       console.warn("Exercise history fetch failed:", error?.name);
       setExerciseHistory((current) => ({ ...current, [key]: { status: "error", sessions: [], truncated: false } }));
@@ -2287,6 +2287,21 @@ function Workout() {
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     });
   }, []);
+
+  // Roni's latest feedback on this exercise from an earlier workout, shown in
+  // the open exercise. Nothing while loading or on error (it is a reminder,
+  // not something the trainee must wait for).
+  function renderLastFeedback(exercise) {
+    const feedback = exerciseHistory[exerciseNameKey(exercise.exercise_name)]?.feedback;
+    if (!feedback) return null;
+    const date = new Date(feedback.completedAt).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
+    return (
+      <div className="live-last-feedback">
+        <strong>המשוב של רוני מהאימון ב־{date}</strong>
+        <p>{feedback.text}</p>
+      </div>
+    );
+  }
 
   // The personal record of an exercise in the open workout, or null. Only with
   // history that loaded completely, and never when the workout holds the same
@@ -2972,6 +2987,7 @@ function Workout() {
         </header>
 
         {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
+        {renderLastFeedback(exercise)}
 
         {previous.pairs.length > 0 && (
           <button type="button" className="live-prev live-prev-open" aria-haspopup="dialog" onClick={(event) => openExerciseHistory(exercise, event.currentTarget)}>
@@ -3118,6 +3134,7 @@ function Workout() {
                   )}
                 </div>
                 {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
+                {renderLastFeedback(exercise)}
                 {renderTools(exercise, true)}
                 {renderToolPanel(exercise)}
               </div>

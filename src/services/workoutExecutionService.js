@@ -190,7 +190,7 @@ export async function fetchExerciseHistory({ traineeId, exerciseName }) {
   const pattern = `%${name.replace(/[\\%_*]/g, "_")}%`;
   const { data, error } = await supabase
     .from("workout_log_exercises")
-    .select("id, exercise_name, workout_logs!inner(id, trainee_id, status, completed_at, program_name, day_name), workout_log_sets(set_order, weight_kg, completed_reps, rir, is_completed)")
+    .select("id, exercise_name, trainer_feedback, workout_logs!inner(id, trainee_id, status, completed_at, program_name, day_name), workout_log_sets(set_order, weight_kg, completed_reps, rir, is_completed)")
     .eq("workout_logs.trainee_id", traineeId)
     .eq("workout_logs.status", "completed")
     .ilike("exercise_name", pattern)

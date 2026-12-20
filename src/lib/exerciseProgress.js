@@ -219,6 +219,33 @@ export function buildExerciseHistory(rows, exerciseName) {
   return sessions;
 }
 
+// Roni's most recent per-exercise feedback for this exercise, shown again the
+// next time the trainee does it: { text, completedAt } or null. Same identity
+// rules as buildExerciseHistory (exact name, a workout holding the name twice
+// is left out), but a session counts even without recorded sets.
+export function latestTrainerFeedback(rows, exerciseName) {
+  const key = exerciseNameKey(exerciseName);
+  if (!key) return null;
+  const byWorkout = new Map();
+  for (const row of rows ?? []) {
+    const workout = row.workout_logs;
+    if (!workout || workout.status !== "completed") continue;
+    if (exerciseNameKey(row.exercise_name) !== key) continue;
+    if (!byWorkout.has(workout.id)) byWorkout.set(workout.id, { workout, rows: [] });
+    byWorkout.get(workout.id).rows.push(row);
+  }
+  let latest = null;
+  for (const { workout, rows: matches } of byWorkout.values()) {
+    if (matches.length !== 1) continue;
+    const text = String(matches[0].trainer_feedback ?? "").trim();
+    if (!text) continue;
+    if (!latest || new Date(workout.completed_at) > new Date(latest.completedAt)) {
+      latest = { text, completedAt: workout.completed_at };
+    }
+  }
+  return latest;
+}
+
 // A record is only claimed with at least this many earlier sessions, so the
 // second time an exercise is done is never called a "record".
 export const MIN_SESSIONS_FOR_RECORD = 2;

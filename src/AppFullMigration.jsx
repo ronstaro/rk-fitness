@@ -1730,7 +1730,7 @@ function deleteWorkoutErrorMessage(error) {
 function DeleteWorkoutConfirm({ traineeName, workout, deleting, error, onCancel, onConfirm }) {
   const cancelRef = useRef(null);
   const name = traineeName || "המתאמן";
-  const date = formatWorkoutDateOnly(workout.completed_at);
+  const date = formatWorkoutDateOnly(workout.started_at);
   const videoCount = workout.exercises.filter((exercise) => exercise.video_path).length;
   const setCount = workout.exercises.reduce((total, exercise) => total + exercise.sets.length, 0);
 
@@ -1800,7 +1800,7 @@ function ExerciseComparisonLine({ comparison, workout }) {
     : "";
   return (
     <p className="exercise-compare">
-      <span>קודם ({new Date(previous.workout.completed_at).toLocaleDateString("he-IL", { day: "numeric", month: "short" })}{otherProgram && ` · ${otherProgram}`}): <bdi dir="ltr">{topSetText(previous.top)}</bdi></span>
+      <span>קודם ({new Date(previous.workout.started_at).toLocaleDateString("he-IL", { day: "numeric", month: "short" })}{otherProgram && ` · ${otherProgram}`}): <bdi dir="ltr">{topSetText(previous.top)}</bdi></span>
       <span>היום: <bdi dir="ltr">{topSetText(current)}</bdi></span>
       {tag && <span className={`exercise-compare-tag ${result.kind}`}>{tag}</span>}
     </p>
@@ -2060,6 +2060,8 @@ function ReviewBadge({ workout, reviewMode }) {
     : <span className="badge badge-inactive">ממתין לסקירת המאמנת</span>;
 }
 
+// Cards show when the workout started: a trainee may press "finish" only the
+// next day.
 function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, reviewMode = false, comparisons = null, onWorkoutReviewed, onWorkoutDelete }) {
   const [openWorkoutId, setOpenWorkoutId] = useState("");
   const openDirtyRef = useRef(false);
@@ -2097,7 +2099,7 @@ function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, rev
               <div>
                 <strong>{traineeName ? `${traineeName} · ` : ""}{workout.day_name}</strong>
                 <small>
-                  {workout.program_name} · {formatCompletedWorkoutDate(workout.completed_at)}
+                  {workout.program_name} · {formatCompletedWorkoutDate(workout.started_at)}
                   {comparison?.improved > 0 && <span className="exercise-compare-summary up"> · ↑ {comparison.improved === 1 ? "שיפור אחד" : `${comparison.improved} שיפורים`}</span>}
                   {comparison?.lower > 0 && <span className="exercise-compare-summary"> · ↓ {comparison.lower === 1 ? "ירידה אחת" : `${comparison.lower} ירידות`}</span>}
                 </small>

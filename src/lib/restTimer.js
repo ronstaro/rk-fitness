@@ -7,6 +7,7 @@
 // state plus a small localStorage copy; it is not stored in the database.
 
 import { GROUP_LETTERS, buildRoundUnits, groupLabel, groupRestSeconds, roundProgress } from "./exerciseGroups.js";
+import { isCardio } from "./cardio.js";
 
 export const DEFAULT_REST_SECONDS = 90;
 export const REST_PRESETS = [45, 60, 90, 120, 180];
@@ -53,9 +54,9 @@ export function restAfterCompletion(exercises, exerciseId, setId) {
       exerciseId,
       setId,
       nextSetId: next.id,
-      title: "מנוחה בין סטים",
-      doneLabel: `${exercise.exercise_name} · סט ${done.set_order} מתוך ${total} הושלם`,
-      nextLabel: `${exercise.exercise_name} · סט ${next.set_order} מתוך ${total}`,
+      title: isCardio(exercise) ? "מנוחה בין סבבים" : "מנוחה בין סטים",
+      doneLabel: `${exercise.exercise_name} · ${isCardio(exercise) ? "סבב" : "סט"} ${done.set_order} מתוך ${total} הושלם`,
+      nextLabel: `${exercise.exercise_name} · ${isCardio(exercise) ? "סבב" : "סט"} ${next.set_order} מתוך ${total}`,
       members: [],
     };
   }

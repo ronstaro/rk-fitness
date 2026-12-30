@@ -52,7 +52,7 @@ async function fetchActiveProgramsWithDays(traineeId) {
   if (programDays?.length) {
     const { data, error: exercisesError } = await supabase
       .from("program_exercises")
-      .select("id, program_day_id, name, exercise_order, sets, reps, target_weight_kg, target_rir, rest_seconds, notes, demo_video_path, demo_video_url, exercise_group_id")
+      .select("id, program_day_id, name, exercise_order, sets, reps, target_weight_kg, target_rir, exercise_type, target_speed_kmh, rest_seconds, notes, demo_video_path, demo_video_url, exercise_group_id")
       .in("program_day_id", programDays.map((day) => day.id))
       .order("exercise_order", { ascending: true });
 

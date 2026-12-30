@@ -29,6 +29,7 @@ import {
 import { syncPushSubscription } from "./lib/pushNotifications.js";
 import { onNotificationReviewClick, takePendingReview } from "./lib/reviewLink.js";
 import { buildExerciseHistory, buildWorkoutComparisons, compareTopSets, comparisonTagText, detectRecord, exerciseNameKey, latestTrainerFeedback, recordText, topSet, topSetText } from "./lib/exerciseProgress.js";
+import { MAX_SPEED_KMH, cardioTargetText, isCardio, roundsText, speedText } from "./lib/cardio.js";
 import { GROUP_LETTERS, buildRoundUnits, groupLabel, groupRestSeconds, roundProgress } from "./lib/exerciseGroups.js";
 import {
   autoFocusUnitKey,
@@ -37,6 +38,7 @@ import {
   isUnitDone,
   previousSummary,
   roundSummary,
+  topSpeed,
   topWeight,
   unitKey,
   unitSetCounts,
@@ -1641,14 +1643,14 @@ function TraineeHome({ onNavigate }) {
                         {unit.exercises.map((exercise, index) => (
                           <div className="trainee-exercise" key={exercise.id}>
                             <span><b className="trainee-group-letter">{GROUP_LETTERS[index]}</b> {exercise.name}</span>
-                            <small>{exercise.reps} חזרות</small>
+                            <small>{isCardio(exercise) ? speedText(exercise.target_speed_kmh) ?? "אירובי" : `${exercise.reps} חזרות`}</small>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <div className="trainee-exercise" key={unit.exercises[0].id}>
                         <span>{unit.exercises[0].name}</span>
-                        <small>{unit.exercises[0].sets} סטים × {unit.exercises[0].reps}</small>
+                        <small>{isCardio(unit.exercises[0]) ? cardioTargetText(unit.exercises[0].sets, unit.exercises[0].target_speed_kmh) : `${unit.exercises[0].sets} סטים × ${unit.exercises[0].reps}`}</small>
                       </div>
                     ))}
                   </div>
@@ -1877,6 +1879,7 @@ function CompletedWorkoutDetails({ workout, reviewMode = false, traineeName = ""
   }
 
   function renderExercise(exercise, letter = null) {
+    const cardio = isCardio(exercise);
     return (
       <section className="completed-workout-exercise" key={exercise.id}>
         <header>
@@ -1884,7 +1887,11 @@ function CompletedWorkoutDetails({ workout, reviewMode = false, traineeName = ""
             <span>{letter ?? exercise.exercise_order}</span>
             <div>
               <strong>{exercise.exercise_name}</strong>
-              <small>יעד: {letter ? "" : `${exercise.prescribed_sets} סטים × `}{exercise.prescribed_reps}{letter ? " חזרות" : ""} · {exercise.target_weight_kg == null ? "ללא משקל יעד" : `${exercise.target_weight_kg} ק״ג`}</small>
+              {cardio ? (
+                <small>יעד: {letter ? speedText(exercise.target_speed_kmh) ?? "ללא מהירות יעד" : cardioTargetText(exercise.prescribed_sets, exercise.target_speed_kmh)}</small>
+              ) : (
+                <small>יעד: {letter ? "" : `${exercise.prescribed_sets} סטים × `}{exercise.prescribed_reps}{letter ? " חזרות" : ""} · {exercise.target_weight_kg == null ? "ללא משקל יעד" : `${exercise.target_weight_kg} ק״ג`}</small>
+              )}
             </div>
           </div>
           <span className={`badge ${isExerciseDone(exercise) ? "badge-active" : "badge-warn"}`}>
@@ -1895,15 +1902,23 @@ function CompletedWorkoutDetails({ workout, reviewMode = false, traineeName = ""
         {reviewMode && <ExerciseComparisonLine comparison={comparison?.exercises[exercise.id]} workout={workout} />}
 
         <div className="completed-workout-sets">
-          <div className="completed-workout-set labels" aria-hidden="true">
-            <span>{letter ? "סבב" : "סט"}</span><span>משקל</span><span>חזרות</span><span>RIR</span><span>מצב</span>
+          <div className={`completed-workout-set labels ${cardio ? "cardio" : ""}`} aria-hidden="true">
+            <span>{letter || cardio ? "סבב" : "סט"}</span>
+            {cardio ? <span>מהירות</span> : <><span>משקל</span><span>חזרות</span><span>RIR</span></>}
+            <span>מצב</span>
           </div>
           {exercise.sets.map((workoutSet) => (
-            <div className="completed-workout-set" key={workoutSet.id}>
+            <div className={`completed-workout-set ${cardio ? "cardio" : ""}`} key={workoutSet.id}>
               <strong>{workoutSet.set_order}</strong>
-              <span>{workoutSet.weight_kg == null ? "—" : `${workoutSet.weight_kg} ק״ג`}</span>
-              <span>{workoutSet.completed_reps ?? "—"}</span>
-              <span>{workoutSet.rir ?? "—"}</span>
+              {cardio ? (
+                <span>{speedText(workoutSet.speed_kmh) ?? "—"}</span>
+              ) : (
+                <>
+                  <span>{workoutSet.weight_kg == null ? "—" : `${workoutSet.weight_kg} ק״ג`}</span>
+                  <span>{workoutSet.completed_reps ?? "—"}</span>
+                  <span>{workoutSet.rir ?? "—"}</span>
+                </>
+              )}
               <span>{workoutSet.is_completed ? "✓" : "—"}</span>
             </div>
           ))}
@@ -2710,10 +2725,16 @@ function Workout() {
           </div>
         </div>
         <dl className="trainee-workout-exercise-data">
-          <div><dt>{letter ? "סבבים" : "סטים"}</dt><dd>{exercise.sets}</dd></div>
-          <div><dt>חזרות</dt><dd>{exercise.reps}</dd></div>
-          <div><dt>משקל יעד</dt><dd>{exercise.target_weight_kg == null ? "—" : `${exercise.target_weight_kg} ק״ג`}</dd></div>
-          <div><dt>RIR</dt><dd>{exercise.target_rir ?? "—"}</dd></div>
+          <div><dt>{letter || isCardio(exercise) ? "סבבים" : "סטים"}</dt><dd>{exercise.sets}</dd></div>
+          {isCardio(exercise) ? (
+            <div><dt>מהירות יעד</dt><dd>{speedText(exercise.target_speed_kmh) ?? "—"}</dd></div>
+          ) : (
+            <>
+              <div><dt>חזרות</dt><dd>{exercise.reps}</dd></div>
+              <div><dt>משקל יעד</dt><dd>{exercise.target_weight_kg == null ? "—" : `${exercise.target_weight_kg} ק״ג`}</dd></div>
+              <div><dt>RIR</dt><dd>{exercise.target_rir ?? "—"}</dd></div>
+            </>
+          )}
         </dl>
       </article>
     );
@@ -2724,34 +2745,45 @@ function Workout() {
   // The fields are pre-filled from last time (or the target) when the workout
   // starts; an empty field shows the target as a hint.
   function renderSetRow(exercise, workoutSet, round = null, letter = null, isCurrent = false) {
+    const cardio = isCardio(exercise);
+    const rowWord = cardio ? "סבב" : "סט";
     const where = round == null
-      ? `בסט ${workoutSet.set_order}`
+      ? `ב${rowWord} ${workoutSet.set_order}`
       : `ב${exercise.exercise_name}, סבב ${round}`;
     const upcoming = !workoutSet.is_completed && !isCurrent;
     return (
       <div
-        className={`trainee-live-set ${workoutSet.is_completed ? "completed" : ""} ${isCurrent ? "current" : ""} ${upcoming ? "upcoming" : ""} ${round == null && restTimer?.nextSetId === workoutSet.id ? "rest-next" : ""}`}
+        className={`trainee-live-set ${cardio ? "cardio" : ""} ${workoutSet.is_completed ? "completed" : ""} ${isCurrent ? "current" : ""} ${upcoming ? "upcoming" : ""} ${round == null && restTimer?.nextSetId === workoutSet.id ? "rest-next" : ""}`}
         key={workoutSet.id}
         data-row={round == null ? workoutSet.id : undefined}
       >
         <strong>{letter ?? workoutSet.set_order}</strong>
-        <label>
-          <span>משקל</span>
-          <input aria-label={`משקל ${where}`} type="number" min="0" max="2000" step="0.25" inputMode="decimal" placeholder={exercise.target_weight_kg == null ? "" : String(exercise.target_weight_kg)} value={workoutSet.weight_kg ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:weight_kg`, workoutSet.weight_kg); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { weight_kg: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "weight_kg")} />
-        </label>
-        <label>
-          <span>חזרות</span>
-          <input aria-label={`חזרות ${where}`} type="number" min="0" max="1000" step="1" inputMode="numeric" placeholder={exercise.prescribed_reps ?? ""} value={workoutSet.completed_reps ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:completed_reps`, workoutSet.completed_reps); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { completed_reps: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "completed_reps")} />
-        </label>
-        <label>
-          <span>RIR</span>
-          <input aria-label={`RIR ${where}`} type="number" min="0" max="10" step="0.5" inputMode="decimal" placeholder={exercise.target_rir == null ? "" : String(exercise.target_rir)} value={workoutSet.rir ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:rir`, workoutSet.rir); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { rir: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "rir")} />
-        </label>
+        {cardio ? (
+          <label>
+            <span>מהירות (קמ״ש)</span>
+            <input aria-label={`מהירות ${where}`} type="number" min="0" max={MAX_SPEED_KMH} step="0.1" inputMode="decimal" placeholder={exercise.target_speed_kmh == null ? "" : String(Number(exercise.target_speed_kmh))} value={workoutSet.speed_kmh ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:speed_kmh`, workoutSet.speed_kmh); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { speed_kmh: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "speed_kmh")} />
+          </label>
+        ) : (
+          <>
+            <label>
+              <span>משקל</span>
+              <input aria-label={`משקל ${where}`} type="number" min="0" max="2000" step="0.25" inputMode="decimal" placeholder={exercise.target_weight_kg == null ? "" : String(exercise.target_weight_kg)} value={workoutSet.weight_kg ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:weight_kg`, workoutSet.weight_kg); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { weight_kg: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "weight_kg")} />
+            </label>
+            <label>
+              <span>חזרות</span>
+              <input aria-label={`חזרות ${where}`} type="number" min="0" max="1000" step="1" inputMode="numeric" placeholder={exercise.prescribed_reps ?? ""} value={workoutSet.completed_reps ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:completed_reps`, workoutSet.completed_reps); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { completed_reps: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "completed_reps")} />
+            </label>
+            <label>
+              <span>RIR</span>
+              <input aria-label={`RIR ${where}`} type="number" min="0" max="10" step="0.5" inputMode="decimal" placeholder={exercise.target_rir == null ? "" : String(exercise.target_rir)} value={workoutSet.rir ?? ""} onFocus={(event) => { rememberFocusValue(`${workoutSet.id}:rir`, workoutSet.rir); event.currentTarget.select(); }} onChange={(event) => updateSetState(exercise.id, workoutSet.id, { rir: event.target.value })} onBlur={() => handleSetSave(exercise.id, workoutSet, "rir")} />
+            </label>
+          </>
+        )}
         <button
           type="button"
           className={`trainee-live-set-check ${workoutSet.is_completed ? "checked" : ""}`}
           aria-label={round == null
-            ? (workoutSet.is_completed ? `בטל השלמת סט ${workoutSet.set_order}` : `סמן סט ${workoutSet.set_order} כהושלם`)
+            ? (workoutSet.is_completed ? `בטל השלמת ${rowWord} ${workoutSet.set_order}` : `סמן ${rowWord} ${workoutSet.set_order} כהושלם`)
             : (workoutSet.is_completed ? `בטל השלמת ${exercise.exercise_name} בסבב ${round}` : `סמן ${exercise.exercise_name} בסבב ${round} כהושלם`)}
           disabled={savingSetIds[workoutSet.id]}
           onClick={() => handleSetCompletion(exercise.id, workoutSet)}
@@ -2781,9 +2813,10 @@ function Workout() {
   }
 
   function renderDoneSet(unit, workoutSet) {
-    const text = setResultText(workoutSet);
-    const hasRir = workoutSet.rir !== null && workoutSet.rir !== undefined && workoutSet.rir !== "";
     const exercise = unit.exercises.find((item) => item.sets.some((candidate) => candidate.id === workoutSet.id));
+    const cardio = isCardio(exercise);
+    const text = cardio ? speedText(workoutSet.speed_kmh) ?? "בוצע" : setResultText(workoutSet);
+    const hasRir = !cardio && workoutSet.rir !== null && workoutSet.rir !== undefined && workoutSet.rir !== "";
     const isRecord = Boolean(exercise) && exerciseRecord(exercise)?.setId === workoutSet.id;
     return (
       <button
@@ -2791,7 +2824,7 @@ function Workout() {
         className="live-set-done"
         key={workoutSet.id}
         data-row={workoutSet.id}
-        aria-label={`סט ${workoutSet.set_order} הושלם: ${text}${hasRir ? `, RIR ${workoutSet.rir}` : ""}${isRecord ? ", שיא אישי חדש" : ""}. פתיחה לעריכה`}
+        aria-label={`${cardio ? "סבב" : "סט"} ${workoutSet.set_order} הושלם: ${text}${hasRir ? `, RIR ${workoutSet.rir}` : ""}${isRecord ? ", שיא אישי חדש" : ""}. פתיחה לעריכה`}
         onClick={() => reopenRow(unit, workoutSet.id)}
       >
         <span className="live-set-done-n">{workoutSet.set_order}</span>
@@ -2944,6 +2977,13 @@ function Workout() {
       detail = done
         ? `${unit.rounds} סבבים · בוצע`
         : counts.done > 0 ? `סבב ${currentRound} מתוך ${unit.rounds}` : `${unit.rounds} סבבים`;
+    } else if (isCardio(first)) {
+      const top = topSpeed(first);
+      detail = counts.done === 0 && !done
+        ? cardioTargetText(first.prescribed_sets, first.target_speed_kmh)
+        : counts.done < counts.total
+          ? `${counts.done}/${counts.total} סבבים`
+          : [roundsText(counts.total), top == null ? null : `עד ${speedText(top)}`].filter(Boolean).join(" · ");
     } else if (done) {
       const top = topWeight(first);
       detail = counts.done < counts.total
@@ -2979,6 +3019,16 @@ function Workout() {
     const exercise = unit.exercises[0];
     const current = currentSetId(exercise);
     const previous = previousSummary(exercise);
+    const cardio = isCardio(exercise);
+    const previousText = (
+      <span>
+        בפעם הקודמת:{" "}
+        {previous.pairs.map((pair, index) => (
+          <span key={index}>{index > 0 && " · "}{renderPair(pair)}</span>
+        ))}
+        {previous.repeated > 0 && ` · ${previous.repeated} ${cardio ? "סבבים" : "סטים"}`}
+      </span>
+    );
     return (
       <section
         className={`card trainee-live-exercise live-focus ${isExerciseDone(exercise) ? "completed" : ""}`}
@@ -2992,7 +3042,9 @@ function Workout() {
           <div>
             <strong>{exercise.exercise_name}</strong>
             <p>
-              יעד: {exercise.prescribed_sets} סטים · {exercise.prescribed_reps} חזרות
+              יעד: {cardio
+                ? cardioTargetText(exercise.prescribed_sets, exercise.target_speed_kmh)
+                : `${exercise.prescribed_sets} סטים · ${exercise.prescribed_reps} חזרות`}
               {exercise.target_weight_kg != null && ` · ${exercise.target_weight_kg} ק״ג`}
               {exercise.target_rir != null && ` · RIR ${exercise.target_rir}`}
               {effectiveRestSeconds(exercise.rest_seconds) > 0 && ` · מנוחה ${formatRest(effectiveRestSeconds(exercise.rest_seconds))}`}
@@ -3003,22 +3055,21 @@ function Workout() {
         {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
         {renderLastFeedback(exercise)}
 
-        {previous.pairs.length > 0 && (
+        {/* The history sheet is about weights and reps, so a cardio exercise
+            shows last time's speeds without opening it. */}
+        {previous.pairs.length > 0 && cardio && <p className="live-prev">{previousText}</p>}
+        {previous.pairs.length > 0 && !cardio && (
           <button type="button" className="live-prev live-prev-open" aria-haspopup="dialog" onClick={(event) => openExerciseHistory(exercise, event.currentTarget)}>
-            <span>
-              בפעם הקודמת:{" "}
-              {previous.pairs.map((pair, index) => (
-                <span key={index}>{index > 0 && " · "}{renderPair(pair)}</span>
-              ))}
-              {previous.repeated > 0 && ` · ${previous.repeated} סטים`}
-            </span>
+            {previousText}
             <span className="live-prev-more">היסטוריה ‹</span>
           </button>
         )}
 
         <div className="trainee-live-sets">
-          <div className="trainee-live-set trainee-live-set-labels" aria-hidden="true">
-            <span>סט</span><span>משקל (ק״ג)</span><span>חזרות</span><span>RIR</span><span>בוצע</span>
+          <div className={`trainee-live-set trainee-live-set-labels ${cardio ? "cardio" : ""}`} aria-hidden="true">
+            <span>{cardio ? "סבב" : "סט"}</span>
+            {cardio ? <span>מהירות (קמ״ש)</span> : <><span>משקל (ק״ג)</span><span>חזרות</span><span>RIR</span></>}
+            <span>בוצע</span>
           </div>
           {exercise.sets.map((workoutSet) => (
             workoutSet.is_completed && !rowIsOpen(workoutSet.id)
@@ -3115,7 +3166,7 @@ function Workout() {
                       </div>
                       {current && (
                         <small className="live-member-target">
-                          יעד: {exercise.prescribed_reps} חזרות{exercise.target_weight_kg != null && ` · ${exercise.target_weight_kg} ק״ג`}{exercise.target_rir != null && ` · RIR ${exercise.target_rir}`}
+                          יעד: {isCardio(exercise) ? speedText(exercise.target_speed_kmh) ?? "ללא מהירות יעד" : `${exercise.prescribed_reps} חזרות`}{exercise.target_weight_kg != null && ` · ${exercise.target_weight_kg} ק״ג`}{exercise.target_rir != null && ` · RIR ${exercise.target_rir}`}
                         </small>
                       )}
                       {renderSetRow(exercise, workoutSet, round, GROUP_LETTERS[index], isNext)}
@@ -3138,7 +3189,12 @@ function Workout() {
                 <div className="live-group-member-name">
                   <span className="trainee-group-letter">{GROUP_LETTERS[index]}</span>
                   <strong>{exercise.exercise_name}</strong>
-                  {previous.pairs.length > 0 && (
+                  {previous.pairs.length > 0 && isCardio(exercise) && (
+                    <span className="live-member-prev">
+                      קודם: {previous.pairs.join(" · ")}{previous.repeated > 0 && ` · ${previous.repeated} סבבים`}
+                    </span>
+                  )}
+                  {previous.pairs.length > 0 && !isCardio(exercise) && (
                     <button type="button" className="live-member-prev" aria-haspopup="dialog" onClick={(event) => openExerciseHistory(exercise, event.currentTarget)}>
                       קודם: {previous.pairs.map((pair, pairIndex) => (
                         <span key={pairIndex}>{pairIndex > 0 && " · "}{renderPair(pair)}</span>

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { fetchTrainees } from "../services/traineesService.js";
 import { useRememberedState } from "../lib/navigationMemory.js";
+import { CARDIO, MAX_SPEED_KMH, STRENGTH, isCardio, speedText } from "../lib/cardio.js";
 import {
   activateProgram,
   applyExerciseGroupChanges,
@@ -59,11 +60,13 @@ const EMPTY_DAY = { name: "", dayOrder: "", notes: "" };
 
 const EMPTY_EXERCISE = {
   name: "",
+  exerciseType: STRENGTH,
   exerciseOrder: "",
   sets: "3",
   reps: "",
   targetWeightKg: "",
   targetRir: "",
+  targetSpeedKmh: "",
   restSeconds: String(DEFAULT_REST_SECONDS),
   notes: "",
   demoMode: "none",
@@ -346,7 +349,7 @@ function RestSecondsField({ value, onChange, title }) {
         </div>
       </div>
       <small className="program-rest-form-hint">
-        הטיימר מתחיל אוטומטית אצל המתאמן אחרי כל סט · 0 = בלי טיימר
+        הטיימר מתחיל אוטומטית אצל המתאמן אחרי כל סט או סבב · 0 = בלי טיימר
       </small>
     </div>
   );
@@ -849,12 +852,15 @@ export default function Programs({ initialTraineeId = "" }) {
     setEditingExerciseId(exercise.id);
     setExerciseForm({
       name: exercise.name,
+      exerciseType: isCardio(exercise) ? CARDIO : STRENGTH,
       exerciseOrder: String(exercise.exercise_order),
       sets: String(exercise.sets),
-      reps: exercise.reps,
+      reps: isCardio(exercise) ? "" : exercise.reps,
       targetWeightKg:
         exercise.target_weight_kg == null ? "" : String(exercise.target_weight_kg),
       targetRir: exercise.target_rir == null ? "" : String(exercise.target_rir),
+      targetSpeedKmh:
+        exercise.target_speed_kmh == null ? "" : String(Number(exercise.target_speed_kmh)),
       // An exercise saved without a rest rests the default, so the form shows it.
       restSeconds: String(effectiveRestSeconds(exercise.rest_seconds)),
       notes: exercise.notes || "",
@@ -870,24 +876,40 @@ export default function Programs({ initialTraineeId = "" }) {
     const name = exerciseForm.name.trim();
     const order = Number(exerciseForm.exerciseOrder);
     const sets = Number(exerciseForm.sets);
+    // Only the fields of the chosen type are read; what was typed for the
+    // other type stays in the form but is not saved.
+    const cardio = exerciseForm.exerciseType === CARDIO;
+    const targetSpeedKmh =
+      !cardio || exerciseForm.targetSpeedKmh === ""
+        ? null
+        : Number(exerciseForm.targetSpeedKmh);
     const targetWeightKg =
-      exerciseForm.targetWeightKg === ""
+      cardio || exerciseForm.targetWeightKg === ""
         ? null
         : Number(exerciseForm.targetWeightKg);
     const targetRir =
-      exerciseForm.targetRir === "" ? null : Number(exerciseForm.targetRir);
+      cardio || exerciseForm.targetRir === "" ? null : Number(exerciseForm.targetRir);
     const restSeconds =
       exerciseForm.restSeconds === "" ? null : Number(exerciseForm.restSeconds);
 
     if (
       !name ||
-      !exerciseForm.reps.trim() ||
+      (!cardio && !exerciseForm.reps.trim()) ||
       !Number.isInteger(order) ||
       order < 1 ||
       !Number.isInteger(sets) ||
       sets < 1
     ) {
-      setActionError("שם, מספר סטים וחזרות הם שדות חובה.");
+      setActionError(
+        cardio ? "שם ומספר סבבים הם שדות חובה." : "שם, מספר סטים וחזרות הם שדות חובה."
+      );
+      return;
+    }
+    if (
+      targetSpeedKmh != null &&
+      (Number.isNaN(targetSpeedKmh) || targetSpeedKmh < 0 || targetSpeedKmh > MAX_SPEED_KMH)
+    ) {
+      setActionError(`מהירות היעד צריכה להיות בין 0 ל־${MAX_SPEED_KMH} קמ״ש.`);
       return;
     }
     if (targetRir != null && (Number.isNaN(targetRir) || targetRir < 0 || targetRir > 10)) {
@@ -948,9 +970,12 @@ export default function Programs({ initialTraineeId = "" }) {
       name,
       exercise_order: order,
       sets,
-      reps: exerciseForm.reps.trim(),
+      exercise_type: cardio ? CARDIO : STRENGTH,
+      // `reps` is required in the database; a cardio round is one pass.
+      reps: cardio ? "1" : exerciseForm.reps.trim(),
       target_weight_kg: targetWeightKg,
       target_rir: targetRir,
+      target_speed_kmh: targetSpeedKmh,
       rest_seconds: restSeconds,
       notes: exerciseForm.notes.trim() || null,
     };
@@ -1691,12 +1716,27 @@ export default function Programs({ initialTraineeId = "" }) {
           lastRest: effectiveRestSeconds(lastOfGroup.rest_seconds),
         }
       : null;
+    const cardio = exerciseForm.exerciseType === CARDIO;
     return (
       <div className="program-inline-form program-exercise-form">
         <div className="program-inline-form-title">
           {editingExerciseId ? "עריכת תרגיל" : "תרגיל חדש"}
         </div>
-        <div className="program-exercise-form-grid">
+        <div className="program-demo-form-options" role="group" aria-label="סוג התרגיל">
+          {[[STRENGTH, "כוח"], [CARDIO, "אירובי"]].map(([type, label]) => (
+            <button
+              type="button"
+              key={type}
+              className={exerciseForm.exerciseType === type ? "active" : ""}
+              aria-pressed={exerciseForm.exerciseType === type}
+              disabled={busy}
+              onClick={() => setExerciseForm((form) => ({ ...form, exerciseType: type }))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className={`program-exercise-form-grid${cardio ? " cardio" : ""}`}>
           <Field label="שם התרגיל *">
             <input
               value={exerciseForm.name}
@@ -1709,7 +1749,7 @@ export default function Programs({ initialTraineeId = "" }) {
               style={inputStyle}
             />
           </Field>
-          <Field label={editingGroup ? "סבבים (משותף לבלוק) *" : "סטים *"}>
+          <Field label={editingGroup ? "סבבים (משותף לבלוק) *" : cardio ? "סבבים *" : "סטים *"}>
             <input
               type="number"
               min="1"
@@ -1723,52 +1763,74 @@ export default function Programs({ initialTraineeId = "" }) {
               style={inputStyle}
             />
           </Field>
-          <Field label="חזרות *">
-            <input
-              value={exerciseForm.reps}
-              onChange={(event) =>
-                setExerciseForm((form) => ({
-                  ...form,
-                  reps: event.target.value,
-                }))
-              }
-              style={inputStyle}
-              placeholder="8-12"
-            />
-          </Field>
-          <Field label="משקל יעד (ק״ג)">
-            <input
-              type="number"
-              min="0"
-              max="2000"
-              step="0.25"
-              inputMode="decimal"
-              value={exerciseForm.targetWeightKg}
-              onChange={(event) =>
-                setExerciseForm((form) => ({
-                  ...form,
-                  targetWeightKg: event.target.value,
-                }))
-              }
-              style={inputStyle}
-            />
-          </Field>
-          <Field label="RIR יעד">
-            <input
-              type="number"
-              min="0"
-              max="10"
-              step="0.5"
-              value={exerciseForm.targetRir}
-              onChange={(event) =>
-                setExerciseForm((form) => ({
-                  ...form,
-                  targetRir: event.target.value,
-                }))
-              }
-              style={inputStyle}
-            />
-          </Field>
+          {cardio ? (
+            <Field label="מהירות יעד (קמ״ש)">
+              <input
+                type="number"
+                min="0"
+                max={MAX_SPEED_KMH}
+                step="0.1"
+                inputMode="decimal"
+                value={exerciseForm.targetSpeedKmh}
+                onChange={(event) =>
+                  setExerciseForm((form) => ({
+                    ...form,
+                    targetSpeedKmh: event.target.value,
+                  }))
+                }
+                style={inputStyle}
+              />
+            </Field>
+          ) : (
+            <>
+              <Field label="חזרות *">
+                <input
+                  value={exerciseForm.reps}
+                  onChange={(event) =>
+                    setExerciseForm((form) => ({
+                      ...form,
+                      reps: event.target.value,
+                    }))
+                  }
+                  style={inputStyle}
+                  placeholder="8-12"
+                />
+              </Field>
+              <Field label="משקל יעד (ק״ג)">
+                <input
+                  type="number"
+                  min="0"
+                  max="2000"
+                  step="0.25"
+                  inputMode="decimal"
+                  value={exerciseForm.targetWeightKg}
+                  onChange={(event) =>
+                    setExerciseForm((form) => ({
+                      ...form,
+                      targetWeightKg: event.target.value,
+                    }))
+                  }
+                  style={inputStyle}
+                />
+              </Field>
+              <Field label="RIR יעד">
+                <input
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.5"
+                  value={exerciseForm.targetRir}
+                  onChange={(event) =>
+                    setExerciseForm((form) => ({
+                      ...form,
+                      targetRir: event.target.value,
+                    }))
+                  }
+                  style={inputStyle}
+                />
+              </Field>
+            </>
+          )}
         </div>
         {restMember && !restMember.last ? (
           <p className="program-rest-form-note">
@@ -1777,7 +1839,7 @@ export default function Programs({ initialTraineeId = "" }) {
           </p>
         ) : (
           <RestSecondsField
-            title={restMember ? "⏱ מנוחה אחרי סבב" : "⏱ מנוחה בין סטים"}
+            title={restMember ? "⏱ מנוחה אחרי סבב" : cardio ? "⏱ מנוחה בין סבבים" : "⏱ מנוחה בין סטים"}
             value={exerciseForm.restSeconds}
             onChange={(restSeconds) => setExerciseForm((form) => ({ ...form, restSeconds }))}
           />
@@ -1868,13 +1930,19 @@ export default function Programs({ initialTraineeId = "" }) {
           </div>
         </div>
         <div className="program-exercise-specs">
-          <ExerciseSpec label={member ? "סבבים" : "סטים"} value={exercise.sets} />
-          <ExerciseSpec label="חזרות" value={exercise.reps} />
-          <ExerciseSpec
-            label="משקל"
-            value={exercise.target_weight_kg != null ? `${exercise.target_weight_kg} ק״ג` : null}
-          />
-          <ExerciseSpec label="RIR" value={exercise.target_rir} />
+          <ExerciseSpec label={member || isCardio(exercise) ? "סבבים" : "סטים"} value={exercise.sets} />
+          {isCardio(exercise) ? (
+            <ExerciseSpec label="מהירות" value={speedText(exercise.target_speed_kmh)} />
+          ) : (
+            <>
+              <ExerciseSpec label="חזרות" value={exercise.reps} />
+              <ExerciseSpec
+                label="משקל"
+                value={exercise.target_weight_kg != null ? `${exercise.target_weight_kg} ק״ג` : null}
+              />
+              <ExerciseSpec label="RIR" value={exercise.target_rir} />
+            </>
+          )}
           {/* Inside a block only the last exercise's rest counts (after the
               round); the others keep their value but it is not shown. */}
           <ExerciseSpec

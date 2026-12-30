@@ -36,7 +36,7 @@ async function attachWorkoutDetails(workouts) {
   const workoutIds = workouts.map((workout) => workout.id);
   const { data: exercises, error: exercisesError } = await supabase
     .from("workout_log_exercises")
-    .select("id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, trainer_feedback, exercise_group_id")
+    .select("id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, exercise_type, target_speed_kmh, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, trainer_feedback, exercise_group_id")
     .in("workout_log_id", workoutIds)
     .order("exercise_order", { ascending: true });
 
@@ -48,7 +48,7 @@ async function attachWorkoutDetails(workouts) {
   if (exerciseIds.length > 0) {
     const { data: setRows, error: setsError } = await supabase
       .from("workout_log_sets")
-      .select("id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, is_completed")
+      .select("id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, speed_kmh, previous_speed_kmh, is_completed")
       .in("workout_log_exercise_id", exerciseIds)
       .order("set_order", { ascending: true });
 
@@ -92,7 +92,7 @@ export async function fetchOpenWorkout(traineeId) {
 
   const { data: exercises, error: exercisesError } = await supabase
     .from("workout_log_exercises")
-    .select("id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, source_program_exercise_id, exercise_group_id")
+    .select("id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, exercise_type, target_speed_kmh, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, source_program_exercise_id, exercise_group_id")
     .eq("workout_log_id", workout.id)
     .order("exercise_order", { ascending: true });
 
@@ -126,7 +126,7 @@ export async function fetchOpenWorkout(traineeId) {
   if (exerciseIds.length > 0) {
     const { data: setRows, error: setsError } = await supabase
       .from("workout_log_sets")
-      .select("id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, is_completed")
+      .select("id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, speed_kmh, previous_speed_kmh, is_completed")
       .in("workout_log_exercise_id", exerciseIds)
       .order("set_order", { ascending: true });
 
@@ -222,6 +222,9 @@ export async function updateWorkoutSet(setId, changes) {
   if (Object.hasOwn(changes, "rir")) {
     payload.rir = nullableNumber(changes.rir);
   }
+  if (Object.hasOwn(changes, "speed_kmh")) {
+    payload.speed_kmh = nullableNumber(changes.speed_kmh);
+  }
   if (Object.hasOwn(changes, "is_completed")) {
     payload.is_completed = Boolean(changes.is_completed);
   }
@@ -230,7 +233,7 @@ export async function updateWorkoutSet(setId, changes) {
     .from("workout_log_sets")
     .update(payload)
     .eq("id", setId)
-    .select("id, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, is_completed")
+    .select("id, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, speed_kmh, previous_speed_kmh, is_completed")
     .single();
 
   if (error) throw error;

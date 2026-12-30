@@ -4,7 +4,9 @@ import './styles/global.css'
 import AppFullMigration from './AppFullMigration.jsx'
 import AuthGate from './components/AuthGate.jsx'
 import { registerServiceWorker } from './lib/pushNotifications.js'
+import { capturePendingReview } from './lib/reviewLink.js'
 
+capturePendingReview()
 registerServiceWorker()
 
 createRoot(document.getElementById('root')).render(

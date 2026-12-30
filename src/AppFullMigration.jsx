@@ -27,6 +27,7 @@ import {
   writeNavigation,
 } from "./lib/navigationMemory.js";
 import { syncPushSubscription } from "./lib/pushNotifications.js";
+import { onNotificationReviewClick, takePendingReview } from "./lib/reviewLink.js";
 import { buildExerciseHistory, buildWorkoutComparisons, compareTopSets, comparisonTagText, detectRecord, exerciseNameKey, latestTrainerFeedback, recordText, topSet, topSetText } from "./lib/exerciseProgress.js";
 import { GROUP_LETTERS, buildRoundUnits, groupLabel, groupRestSeconds, roundProgress } from "./lib/exerciseGroups.js";
 import {
@@ -2062,9 +2063,20 @@ function ReviewBadge({ workout, reviewMode }) {
 
 // Cards show when the workout started: a trainee may press "finish" only the
 // next day.
-function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, reviewMode = false, comparisons = null, onWorkoutReviewed, onWorkoutDelete }) {
+function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, reviewMode = false, comparisons = null, onWorkoutReviewed, onWorkoutDelete, focusWorkoutId = null, onFocusHandled }) {
   const [openWorkoutId, setOpenWorkoutId] = useState("");
   const openDirtyRef = useRef(false);
+
+  // Opened from a notification: open that workout and scroll to it, unless
+  // another card has unsaved feedback.
+  useEffect(() => {
+    if (!focusWorkoutId || !workouts.some((workout) => workout.id === focusWorkoutId)) return;
+    if (!openDirtyRef.current) setOpenWorkoutId(focusWorkoutId);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`workout-${focusWorkoutId}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    onFocusHandled?.();
+  }, [focusWorkoutId, workouts, onFocusHandled]);
 
   function toggleWorkout(workoutId) {
     if (
@@ -2089,7 +2101,7 @@ function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, rev
         const hasVideo = workout.exercises.some((exercise) => exercise.video_path);
         const comparison = comparisons?.get(workout.id) ?? null;
         return (
-          <article className={`card completed-workout-card ${isOpen ? "open" : ""}`} key={workout.id}>
+          <article className={`card completed-workout-card ${isOpen ? "open" : ""}`} key={workout.id} id={`workout-${workout.id}`}>
             <button
               type="button"
               className="completed-workout-card-toggle"
@@ -3613,13 +3625,26 @@ function Progress() {
 }
 
 
-function Reviews() {
+function Reviews({ focusWorkoutId = null, onFocusHandled }) {
   const [workouts, setWorkouts] = useState([]);
   const [traineeNamesById, setTraineeNamesById] = useState({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [deleteNotice, setDeleteNotice] = useState("");
+  const focusReloadRef = useRef(null);
+
+  // A notification for a workout that is not in the loaded list yet: reload
+  // once. If it is still missing (deleted), give up quietly.
+  useEffect(() => {
+    if (!focusWorkoutId || loading || workouts.some((workout) => workout.id === focusWorkoutId)) return;
+    if (focusReloadRef.current !== focusWorkoutId) {
+      focusReloadRef.current = focusWorkoutId;
+      setReloadKey((key) => key + 1);
+    } else {
+      onFocusHandled?.();
+    }
+  }, [focusWorkoutId, loading, workouts, onFocusHandled]);
 
   // Throws on a failed delete so the card can show the error. The list only
   // changes after the server confirmed the delete.
@@ -3718,6 +3743,8 @@ function Reviews() {
             setWorkouts((current) => current.map((workout) => (workout.id === updated.id ? updated : workout)))
           }
           onWorkoutDelete={handleWorkoutDelete}
+          focusWorkoutId={focusWorkoutId}
+          onFocusHandled={onFocusHandled}
         />
       )}
     </div>
@@ -3906,6 +3933,27 @@ export default function AppFullMigration({ onLogout, signingOut = false, signOut
   const [selectedProgramTraineeId, setSelectedProgramTraineeId] = useState("");
   const [pendingRequests, setPendingRequests] = useState(0);
   const [pendingCheck, setPendingCheck] = useState(0);
+  const [focusReviewId, setFocusReviewId] = useState(null);
+  const clearFocusReview = useCallback(() => setFocusReviewId(null), []);
+
+  // "Workout completed" notifications open that workout in the reviews
+  // screen, both on a cold start (pending link) and while the app is open.
+  useEffect(() => {
+    if (accountRole !== "admin") {
+      takePendingReview();
+      return undefined;
+    }
+    function openReview(workoutId) {
+      clearNavigationMemory("reviews:");
+      setRole("admin");
+      setView("reviews");
+      setSidebarOpen(false);
+      setFocusReviewId(workoutId);
+    }
+    const pending = takePendingReview();
+    if (pending) openReview(pending);
+    return onNotificationReviewClick(openReview);
+  }, [accountRole]);
 
   // Keeps this device's push subscription current on the server (keys can
   // rotate). Silent: it never asks for permission or creates a subscription.
@@ -4037,7 +4085,7 @@ export default function AppFullMigration({ onLogout, signingOut = false, signOut
           {view === "trainees"     && <Trainees onOpenPrograms={openProgramsForTrainee} />}
           {view === "weekly-goals" && <WeeklyGoals />}
           {view === "programs"     && <Programs initialTraineeId={selectedProgramTraineeId} />}
-          {view === "reviews"      && <Reviews />}
+          {view === "reviews"      && <Reviews focusWorkoutId={focusReviewId} onFocusHandled={clearFocusReview} />}
           {view === "schedule"     && <Schedule />}
           {view === "session-requests" && <SessionRequestsView onPendingChange={() => setPendingCheck((value) => value + 1)} />}
           {view === "revenue"      && <Finance />}

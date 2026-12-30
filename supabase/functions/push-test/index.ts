@@ -45,6 +45,14 @@ function json(body: unknown, status: number, origin: string | null) {
   });
 }
 
+// web-push needs "mailto:..." or "https://...". Accept a bare email too.
+function vapidSubject(value: string) {
+  const subject = value.trim();
+  if (/^(mailto:|https:\/\/)/i.test(subject)) return subject;
+  if (subject.includes("@")) return `mailto:${subject}`;
+  return subject;
+}
+
 function outcomeFor(statusCode: number | undefined): Outcome {
   if (statusCode && statusCode >= 200 && statusCode < 300) return "ok";
   if (statusCode === 404 || statusCode === 410) return "gone";
@@ -66,8 +74,8 @@ Deno.serve(async (req) => {
 
   const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
   const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-  const vapidSubject = Deno.env.get("VAPID_SUBJECT");
-  if (!vapidPublic || !vapidPrivate || !vapidSubject) {
+  const subject = vapidSubject(Deno.env.get("VAPID_SUBJECT") ?? "");
+  if (!vapidPublic || !vapidPrivate || !subject) {
     console.error(JSON.stringify({ fn: "push-test", error: "vapid_not_configured" }));
     return json({ error: "not_configured" }, 503, origin);
   }
@@ -93,7 +101,7 @@ Deno.serve(async (req) => {
   const list = (targets ?? []) as Target[];
   if (list.length === 0) return json({ targeted: 0, sent: 0, failed: 0 }, 200, origin);
 
-  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
+  webpush.setVapidDetails(subject, vapidPublic, vapidPrivate);
 
   const results = await Promise.all(
     list.map(async (target) => {

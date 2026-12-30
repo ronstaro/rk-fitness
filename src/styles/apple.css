@@ -606,3 +606,11 @@ button, a, .slink, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .session-requests-page, .session-request-form { grid-template-columns: minmax(0, 1fr); }
 .session-request-when { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .session-request-when .form-group { min-width: 0; }
+/* Long names, goals and notes stay inside their card instead of widening the screen. */
+:is(.trainee-cards-grid, .dashboard-main-grid, .trainee-profile-grid, .lead-profile-grid, .lead-form-grid, .lead-detail-row, .program-day-form-grid, .program-form-grid-3, .program-plan-row,
+  .schedule-form-grid, .weekly-goals-grid, .trainee-home-layout, .trainee-progress-layout, .trainee-workout-exercise, .session-request-admin-list, .session-request-history-list) > * { min-width: 0; }
+.trainee-card-person > div:last-child, .trainee-card-program > div { min-width: 0; }
+.trainee-card-name, .trainee-card-program > div, .lead-detail-value { overflow-wrap: anywhere; }
+.trainee-card .avatar, .trainee-card-program .btn { flex-shrink: 0; }
+@media (max-width: 900px) { .trainee-card-footer span:first-child { white-space: normal; } }
+.trainee-card-program { margin-bottom: 14px; }

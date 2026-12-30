@@ -22,8 +22,7 @@ const CARD = {
   maxWidth: 380,
   boxSizing: "border-box",
   padding: "36px 28px",
-  borderRadius: 16,
-  border: "1px solid #E5E2DC",
+  borderRadius: 26,
   background: "#fff",
   boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
   display: "flex",
@@ -33,12 +32,12 @@ const CARD = {
 
 // 16px keeps iOS Safari from zooming the page when a field gets focus.
 const INPUT = {
-  padding: "9px 12px",
-  borderRadius: 8,
-  border: "1px solid #E5E2DC",
+  padding: "13px 16px",
+  borderRadius: 14,
+  border: "1px solid transparent",
   fontSize: 16,
-  color: "#1E1C19",
-  background: "#FAFAF8",
+  color: "#1C1C1E",
+  background: "#F2F2F7",
   outline: "none",
   width: "100%",
   boxSizing: "border-box",
@@ -46,16 +45,16 @@ const INPUT = {
   textAlign: "left",
 };
 
-const LABEL = { fontSize: 13, color: "#4B4841" };
-const MUTED = { fontSize: 14, color: "#615E57", lineHeight: 1.6, textAlign: "center" };
-const ERROR = { color: "#b91c1c", fontSize: 13, textAlign: "center", lineHeight: 1.5 };
+const LABEL = { fontSize: 13, color: "#48484A" };
+const MUTED = { fontSize: 14, color: "#55555A", lineHeight: 1.6, textAlign: "center" };
+const ERROR = { color: "#B3261E", fontSize: 13, textAlign: "center", lineHeight: 1.5 };
 
 function primaryButton(disabled) {
   return {
-    padding: "10px 0",
-    borderRadius: 8,
+    padding: "14px 0",
+    borderRadius: 14,
     border: "none",
-    background: disabled ? "#9E9A90" : "#7C2D3E",
+    background: disabled ? "#6A6A6F" : "#7C2D3E",
     color: "#fff",
     fontSize: 15,
     fontWeight: 600,
@@ -64,11 +63,11 @@ function primaryButton(disabled) {
 }
 
 const SECONDARY_BUTTON = {
-  padding: "9px 0",
-  borderRadius: 8,
-  border: "1px solid #E5E2DC",
+  padding: "12px 0",
+  borderRadius: 14,
+  border: "1px solid #D1D1D6",
   background: "#fff",
-  color: "#4B4841",
+  color: "#48484A",
   fontSize: 14,
   cursor: "pointer",
 };
@@ -79,15 +78,15 @@ const LINK_BUTTON = {
   color: "#7C2D3E",
   fontSize: 13,
   cursor: "pointer",
-  textDecoration: "underline",
+  textDecoration: "none",
   padding: 0,
 };
 
 function Header({ subtitle }) {
   return (
     <div style={{ textAlign: "center", marginBottom: 4 }}>
-      <div style={{ fontSize: 26, fontWeight: 700, color: "#1E1C19" }}>R.K Fitness</div>
-      <div style={{ fontSize: 14, color: "#9E9A90", marginTop: 4 }}>{subtitle}</div>
+      <div style={{ fontSize: 26, fontWeight: 700, color: "#1C1C1E" }}>R.K Fitness</div>
+      <div style={{ fontSize: 14, color: "#6A6A6F", marginTop: 4 }}>{subtitle}</div>
     </div>
   );
 }
@@ -413,7 +412,7 @@ export function InviteLinking({
   if (state === "linking") {
     return (
       <div style={CENTER}>
-        <div style={{ color: "#9E9A90", fontSize: 16 }}>מחבר את החשבון לאזור המתאמן...</div>
+        <div style={{ color: "#6A6A6F", fontSize: 16 }}>מחבר את החשבון לאזור המתאמן...</div>
       </div>
     );
   }

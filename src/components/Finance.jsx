@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import {
   createMonthlyPayment,
   createFinanceExpense,
@@ -538,7 +539,7 @@ export default function Finance() {
 
       {summary.unpaidPayments.length > 0 && (
         <section className="finance-collection-alert" role="alert">
-          <span>⚠️</span>
+          <span><AppIcon e="⚠️" /></span>
           <div>
             <strong>{summary.unpaidPayments.length} תשלומים דורשים גבייה</strong>
             <p>סה״כ {currency(summary.pending)} טרם התקבלו בחודש הנבחר.</p>

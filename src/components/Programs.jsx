@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import { fetchTrainees } from "../services/traineesService.js";
 import { useRememberedState } from "../lib/navigationMemory.js";
 import { CARDIO, MAX_SPEED_KMH, STRENGTH, isCardio, speedText } from "../lib/cardio.js";
@@ -83,19 +84,19 @@ const STATUS_LABELS = {
 const inputStyle = {
   width: "100%",
   padding: "8px 10px",
-  borderRadius: 8,
-  border: "0.5px solid #EDEBE6",
+  borderRadius: 12,
+  border: "1px solid #E3E3E8",
   fontSize: 14,
   boxSizing: "border-box",
-  background: "#FAF8F5",
+  background: "#F2F2F7",
 };
 
 const primaryButton = (disabled) => ({
   fontSize: 13,
   padding: "8px 16px",
-  borderRadius: 8,
+  borderRadius: 18,
   border: "none",
-  background: disabled ? "#9E9A90" : "#7C2D3E",
+  background: disabled ? "#6A6A6F" : "#7C2D3E",
   color: "#fff",
   cursor: disabled ? "not-allowed" : "pointer",
 });
@@ -103,10 +104,10 @@ const primaryButton = (disabled) => ({
 const secondaryButton = (disabled, danger = false) => ({
   fontSize: 12,
   padding: "6px 10px",
-  borderRadius: 7,
-  border: "0.5px solid #EDEBE6",
+  borderRadius: 16,
+  border: "0.5px solid #E3E3E8",
   background: "#fff",
-  color: danger ? "#C0392B" : "#615E57",
+  color: danger ? "#B3261E" : "#55555A",
   cursor: disabled ? "not-allowed" : "pointer",
   opacity: disabled ? 0.6 : 1,
 });
@@ -182,7 +183,7 @@ function DemoVideoFormSection({ exercise, form, setForm, busy }) {
 
   return (
     <div className="program-demo-form">
-      <div className="program-demo-form-title">🎬 סרטון הדגמה</div>
+      <div className="program-demo-form-title"><AppIcon e="🎬" /> סרטון הדגמה</div>
       {current !== "none" && (
         <div className="program-demo-form-current">
           <span>נוכחי: {DEMO_SOURCE_LABELS[current]}</span>
@@ -365,7 +366,7 @@ function restSpecValue(restSeconds) {
 function Field({ label, children }) {
   return (
     <div>
-      <div style={{ fontSize: 12, color: "#9E9A90", marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 12, color: "#6A6A6F", marginBottom: 4 }}>{label}</div>
       {children}
     </div>
   );
@@ -403,7 +404,7 @@ function ArchiveProgramConfirm({ program, traineeName, otherActiveCount, archivi
         aria-labelledby="archive-program-title"
         aria-describedby="archive-program-text"
       >
-        <div className="archive-program-icon" aria-hidden="true">🗂️</div>
+        <div className="archive-program-icon" aria-hidden="true"><AppIcon e="🗂️" /></div>
         <div className="modal-title" id="archive-program-title">העברת תוכנית לארכיון</div>
         <p className="archive-program-text" id="archive-program-text">
           להעביר את התוכנית <strong>{program.name}</strong> של <strong>{traineeName}</strong> לארכיון?
@@ -1268,7 +1269,7 @@ export default function Programs({ initialTraineeId = "" }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 0", color: "#9E9A90" }}>
+      <div style={{ textAlign: "center", padding: "40px 0", color: "#6A6A6F" }}>
         טוען תוכניות אימון...
       </div>
     );
@@ -1277,7 +1278,7 @@ export default function Programs({ initialTraineeId = "" }) {
   if (loadError) {
     return (
       <div style={{ textAlign: "center", padding: "40px 0" }}>
-        <div style={{ color: "#C0392B", marginBottom: 12 }}>{loadError}</div>
+        <div style={{ color: "#B3261E", marginBottom: 12 }}>{loadError}</div>
         <button onClick={loadAll} style={primaryButton(false)}>
           נסה שוב
         </button>
@@ -1507,7 +1508,7 @@ export default function Programs({ initialTraineeId = "" }) {
         ) : (
           <>
             <section className="card programs-upcoming">
-              <div className="section-title">📌 תוכנית קרובה</div>
+              <div className="section-title"><AppIcon e="📌" /> תוכנית קרובה</div>
               {upcomingProgram ? (
                 <button
                   type="button"
@@ -2010,7 +2011,7 @@ export default function Programs({ initialTraineeId = "" }) {
           aria-label={`חבר את ${upperName} ל${lowerName}`}
           title={upper.exercises.length + lower.exercises.length === 3 ? "יצירת טריפל סט" : "יצירת סופר סט"}
         >
-          {actionKey === `group-link-${lower.exercises[0].id}` ? "מחבר…" : "🔗 חבר"}
+          {actionKey === `group-link-${lower.exercises[0].id}` ? "מחבר…" : <><AppIcon e="🔗" /> חבר</>}
         </button>
       </div>
     );

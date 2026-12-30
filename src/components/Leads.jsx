@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import {
   convertLeadToTrainee,
   createLead,
@@ -143,7 +144,7 @@ function Field({ label, children, wide = false }) {
 function Detail({ icon, label, value }) {
   return (
     <div className="lead-detail-row">
-      <span className="lead-detail-icon" aria-hidden="true">{icon}</span>
+      <span className="lead-detail-icon" aria-hidden="true"><AppIcon e={icon} /></span>
       <div>
         <div className="lead-detail-label">{label}</div>
         <div className={`lead-detail-value${value ? "" : " muted"}`}>
@@ -182,7 +183,7 @@ function LeadForm({ initialLead, busy, error, onCancel, onSave }) {
         </div>
 
         <div className="lead-form-section">
-          <div className="section-title">👤 פרטים אישיים</div>
+          <div className="section-title"><AppIcon e="👤" /> פרטים אישיים</div>
           <div className="lead-form-grid">
             <Field label="שם מלא *">
               <input className="form-input" value={form.fullName} onChange={(event) => field("fullName", event.target.value)} />
@@ -217,7 +218,7 @@ function LeadForm({ initialLead, busy, error, onCancel, onSave }) {
         </div>
 
         <div className="lead-form-section">
-          <div className="section-title">🎯 התאמת אימון</div>
+          <div className="section-title"><AppIcon e="🎯" /> התאמת אימון</div>
           <div className="lead-form-grid">
             <Field label="מטרה" wide>
               <textarea className="form-textarea" value={form.goal} onChange={(event) => field("goal", event.target.value)} />
@@ -249,7 +250,7 @@ function LeadForm({ initialLead, busy, error, onCancel, onSave }) {
         </div>
 
         <div className="lead-form-section">
-          <div className="section-title">📣 מקור ומעקב</div>
+          <div className="section-title"><AppIcon e="📣" /> מקור ומעקב</div>
           <div className="lead-form-grid">
             <Field label="מקור הגעה">
               <select className="form-select" value={form.source} onChange={(event) => field("source", event.target.value)}>
@@ -496,7 +497,7 @@ export default function Leads() {
   if (loadError) {
     return (
       <div className="empty-state">
-        <div className="empty-icon">📥</div>
+        <div className="empty-icon"><AppIcon e="📥" /></div>
         <div className="mb-16">{loadError}</div>
         <button className="btn btn-primary" onClick={loadLeads}>נסה שוב</button>
       </div>
@@ -521,13 +522,13 @@ export default function Leads() {
               <div className="lead-profile-contact" dir="ltr">{selectedLead.phone}</div>
               <div className="lead-profile-badges">
                 <span className="badge badge-burg">{selectedLead.status}</span>
-                {source && <span className="badge badge-inactive">📣 {source}</span>}
+                {source && <span className="badge badge-inactive"><AppIcon e="📣" />&nbsp;{source}</span>}
               </div>
             </div>
           </div>
           <div className="lead-profile-actions">
-            <a className="btn btn-whatsapp btn-sm" href={whatsappLink(selectedLead.phone)} target="_blank" rel="noreferrer">💬 WhatsApp</a>
-            <button className="btn btn-outline btn-sm" onClick={() => startEdit(selectedLead)} disabled={busy}>✏️ עריכה</button>
+            <a className="btn btn-whatsapp btn-sm" href={whatsappLink(selectedLead.phone)} target="_blank" rel="noreferrer"><AppIcon e="💬" /> WhatsApp</a>
+            <button className="btn btn-outline btn-sm" onClick={() => startEdit(selectedLead)} disabled={busy}><AppIcon e="✏️" /> עריכה</button>
             <select className="form-select lead-status-select" value={selectedLead.status} onChange={(event) => changeStatus(selectedLead, event.target.value)} disabled={busy || Boolean(selectedLead.converted_trainee_id)}>
               {selectedLead.status === "הומר למתאמן" && (
                 <option>הומר למתאמן</option>
@@ -544,14 +545,14 @@ export default function Leads() {
         <div className="lead-profile-grid">
           <div className="lead-profile-column">
             <section className="card lead-detail-card">
-              <div className="section-title">👤 פרטים אישיים</div>
+              <div className="section-title"><AppIcon e="👤" /> פרטים אישיים</div>
               <Detail icon="📞" label="טלפון" value={selectedLead.phone} />
               <Detail icon="✉️" label="אימייל" value={selectedLead.email} />
               <Detail icon="⚧" label="מגדר" value={selectedLead.gender} />
               <Detail icon="🎂" label="תאריך לידה" value={selectedLead.birth_date ? `${new Date(`${selectedLead.birth_date}T00:00:00`).toLocaleDateString("he-IL")}${age !== null ? ` · גיל ${age}` : ""}` : ""} />
             </section>
             <section className="card lead-detail-card">
-              <div className="section-title">📣 מקור ומעקב</div>
+              <div className="section-title"><AppIcon e="📣" /> מקור ומעקב</div>
               <Detail icon="📣" label="מקור הגעה" value={source} />
               <Detail icon="🧑‍🤝‍🧑" label="הפניה מ־" value={selectedLead.referral_name} />
               <Detail icon="📅" label="תאריך מעקב" value={selectedLead.follow_up_date ? new Date(`${selectedLead.follow_up_date}T00:00:00`).toLocaleDateString("he-IL") : ""} />
@@ -561,7 +562,7 @@ export default function Leads() {
 
           <div className="lead-profile-column">
             <section className="card lead-detail-card">
-              <div className="section-title">🎯 התאמת אימון</div>
+              <div className="section-title"><AppIcon e="🎯" /> התאמת אימון</div>
               <Detail icon="🎯" label="מטרה" value={selectedLead.goal} />
               <Detail icon="📈" label="רמת ניסיון" value={selectedLead.experience_level} />
               <Detail icon="🏋️" label="סוג שירות" value={selectedLead.service_type} />
@@ -569,7 +570,7 @@ export default function Leads() {
               <Detail icon="🕒" label="זמינות" value={selectedLead.availability} />
             </section>
             <section className="card lead-detail-card">
-              <div className="section-title">📝 הערות</div>
+              <div className="section-title"><AppIcon e="📝" /> הערות</div>
               <div className={`lead-notes${selectedLead.notes ? "" : " muted"}`}>
                 {selectedLead.notes || "אין הערות לליד זה."}
               </div>
@@ -579,7 +580,7 @@ export default function Leads() {
 
         <div className="card lead-conversion-card">
           <div>
-            <div className="section-title mb-4">💪 מעבר למתאמן</div>
+            <div className="section-title mb-4"><AppIcon e="💪" /> מעבר למתאמן</div>
             <div className="text-sm muted">
               {selectedLead.converted_trainee_id
                 ? "הליד כבר הומר ומקושר לפרופיל מתאמן."
@@ -636,7 +637,7 @@ export default function Leads() {
 
       {visibleLeads.length === 0 ? (
         <div className="card empty-state">
-          <div className="empty-icon">👥</div>
+          <div className="empty-icon"><AppIcon e="👥" /></div>
           <div>{leads.length === 0 ? "אין לידים עדיין. אפשר להוסיף את הראשון." : "אין לידים בסטטוס הזה."}</div>
         </div>
       ) : (
@@ -656,11 +657,11 @@ export default function Leads() {
                   </span>
                 </div>
                 <span className="lead-list-meta">
-                  <span>{source ? `📣 ${source}` : "מקור לא צוין"}</span>
-                  <span>{lead.service_type ? `🏋️ ${lead.service_type}` : "שירות לא צוין"}</span>
+                  <span>{source ? <><AppIcon e="📣" /> {source}</> : "מקור לא צוין"}</span>
+                  <span>{lead.service_type ? <><AppIcon e="🏋️" /> {lead.service_type}</> : "שירות לא צוין"}</span>
                 </span>
                 <span className="lead-list-followup">
-                  {lead.follow_up_date ? `📅 ${new Date(`${lead.follow_up_date}T00:00:00`).toLocaleDateString("he-IL")}` : "ללא מעקב"}
+                  {lead.follow_up_date ? <><AppIcon e="📅" /> {new Date(`${lead.follow_up_date}T00:00:00`).toLocaleDateString("he-IL")}</> : "ללא מעקב"}
                 </span>
                 <span className="lead-list-end">
                   <span className="badge badge-burg">{lead.status}</span>

@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchTrainees, createTrainee, updateTrainee, updateTraineeStatus, deleteTrainee, deleteTraineeErrorMessage } from "./services/traineesService.js";
+import AppIcon from "./components/AppIcon.jsx";
 import { fetchSessions } from "./services/sessionsService.js";
 import { fetchActivePrograms } from "./services/programsService.js";
 import { fetchPaidPayments } from "./services/financeService.js";
@@ -586,7 +587,7 @@ function Trainees({ onOpenPrograms }) {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 0", color: "#9E9A90" }}>
+      <div style={{ textAlign: "center", padding: "40px 0", color: "#6A6A6F" }}>
         טוען מתאמנים...
       </div>
     );
@@ -595,7 +596,7 @@ function Trainees({ onOpenPrograms }) {
   if (loadError) {
     return (
       <div style={{ textAlign: "center", padding: "40px 0" }}>
-        <div style={{ color: "#C0392B", marginBottom: 12 }}>
+        <div style={{ color: "#B3261E", marginBottom: 12 }}>
           {loadError}
         </div>
         <button
@@ -700,7 +701,7 @@ function Trainees({ onOpenPrograms }) {
 
         {showForm && editingTraineeId === selectedTrainee.id && (
           <section className="card trainee-edit-card">
-            <div className="section-title">✏️ עריכת מתאמן</div>
+            <div className="section-title"><AppIcon e="✏️" /> עריכת מתאמן</div>
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">שם מלא *</label>
@@ -739,7 +740,7 @@ function Trainees({ onOpenPrograms }) {
               <label className="form-label">הערות</label>
               <textarea className="form-textarea" value={form.notes} onChange={(event) => handleField("notes", event.target.value)} />
             </div>
-            <div className="section-title">💳 חבילה ותשלום</div>
+            <div className="section-title"><AppIcon e="💳" /> חבילה ותשלום</div>
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">שם החבילה</label>
@@ -783,15 +784,15 @@ function Trainees({ onOpenPrograms }) {
         <div className="trainee-profile-grid">
           <div className="trainee-profile-column">
             <section className="card trainee-detail-card">
-              <div className="section-title">👤 פרטים אישיים</div>
+              <div className="section-title"><AppIcon e="👤" /> פרטים אישיים</div>
               <div className="trainee-detail-list">
-                <div><span className="trainee-detail-icon">📞</span><span><small>טלפון</small><strong>{selectedTrainee.phone || "לא הוזן"}</strong></span></div>
-                <div><span className="trainee-detail-icon">🎂</span><span><small>גיל</small><strong>{age ?? "לא הוזן"}</strong></span></div>
-                <div><span className="trainee-detail-icon">📅</span><span><small>תאריך לידה</small><strong>{formatDate(selectedTrainee.birth_date)}</strong></span></div>
-                <div><span className="trainee-detail-icon">🏁</span><span><small>תחילת אימון</small><strong>{formatDate(selectedTrainee.start_date)}</strong></span></div>
-                <div><span className="trainee-detail-icon">🏋️</span><span><small>מסלול</small><strong>{selectedTrainee.training_type}</strong></span></div>
-                <div><span className="trainee-detail-icon">🎯</span><span><small>יעד מרכזי</small><strong>{selectedTrainee.main_goal || "לא הוזן"}</strong></span></div>
-                <div><span className="trainee-detail-icon">📈</span><span><small>מדד הצלחה</small><strong>{selectedTrainee.success_metric || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="📞" /></span><span><small>טלפון</small><strong>{selectedTrainee.phone || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="🎂" /></span><span><small>גיל</small><strong>{age ?? "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="📅" /></span><span><small>תאריך לידה</small><strong>{formatDate(selectedTrainee.birth_date)}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="🏁" /></span><span><small>תחילת אימון</small><strong>{formatDate(selectedTrainee.start_date)}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="🏋️" /></span><span><small>מסלול</small><strong>{selectedTrainee.training_type}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="🎯" /></span><span><small>יעד מרכזי</small><strong>{selectedTrainee.main_goal || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="📈" /></span><span><small>מדד הצלחה</small><strong>{selectedTrainee.success_metric || "לא הוזן"}</strong></span></div>
               </div>
             </section>
 
@@ -803,15 +804,15 @@ function Trainees({ onOpenPrograms }) {
             />
 
             <section className="card trainee-detail-card">
-              <div className="section-title">💳 חבילה ותשלום</div>
+              <div className="section-title"><AppIcon e="💳" /> חבילה ותשלום</div>
               <div className="trainee-detail-list">
-                <div><span className="trainee-detail-icon">📦</span><span><small>חבילה</small><strong>{selectedTrainee.package_name || "לא הוזן"}</strong></span></div>
-                <div><span className="trainee-detail-icon">💰</span><span><small>מחיר</small><strong>{formatPrice(selectedTrainee.package_price)}</strong></span></div>
-                <div><span className="trainee-detail-icon">💳</span><span><small>אמצעי תשלום רגיל</small><strong>{paymentMethodLabel(selectedTrainee.payment_method) || "לא הוזן"}</strong></span></div>
-                <div><span className="trainee-detail-icon">✅</span><span><small>סטטוס</small><strong>{selectedTrainee.payment_status || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="📦" /></span><span><small>חבילה</small><strong>{selectedTrainee.package_name || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="💰" /></span><span><small>מחיר</small><strong>{formatPrice(selectedTrainee.package_price)}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="💳" /></span><span><small>אמצעי תשלום רגיל</small><strong>{paymentMethodLabel(selectedTrainee.payment_method) || "לא הוזן"}</strong></span></div>
+                <div><span className="trainee-detail-icon"><AppIcon e="✅" /></span><span><small>סטטוס</small><strong>{selectedTrainee.payment_status || "לא הוזן"}</strong></span></div>
                 {onlinePayment ? (
                   <div>
-                    <span className="trainee-detail-icon">🗓️</span>
+                    <span className="trainee-detail-icon"><AppIcon e="🗓️" /></span>
                     <span>
                       <small>תשלום הבא</small>
                       <strong>
@@ -830,7 +831,7 @@ function Trainees({ onOpenPrograms }) {
                     </span>
                   </div>
                 ) : (
-                  <div><span className="trainee-detail-icon">🗓️</span><span><small>תשלום הבא</small><strong>{formatDate(selectedTrainee.next_payment_date)}</strong></span></div>
+                  <div><span className="trainee-detail-icon"><AppIcon e="🗓️" /></span><span><small>תשלום הבא</small><strong>{formatDate(selectedTrainee.next_payment_date)}</strong></span></div>
                 )}
               </div>
             </section>
@@ -838,7 +839,7 @@ function Trainees({ onOpenPrograms }) {
 
           <div className="trainee-profile-column">
             <section className="card trainee-detail-card">
-              <div className="section-title">📋 {activePrograms.length > 1 ? "תוכניות אימון" : "תוכנית אימון"}</div>
+              <div className="section-title"><AppIcon e="📋" /> {activePrograms.length > 1 ? "תוכניות אימון" : "תוכנית אימון"}</div>
               {activePrograms.length > 0 ? (
                 <>
                   {activePrograms.length > 1 && (
@@ -882,7 +883,7 @@ function Trainees({ onOpenPrograms }) {
             </section>
 
             <section className="card trainee-detail-card">
-              <div className="section-title">📈 התקדמות</div>
+              <div className="section-title"><AppIcon e="📈" /> התקדמות</div>
               <div className="trainee-progress-row">
                 <div className="flex-between">
                   <span className="muted text-sm">השלמה שבועית</span>
@@ -912,7 +913,7 @@ function Trainees({ onOpenPrograms }) {
             </section>
 
             <section className="card trainee-detail-card">
-              <div className="section-title">📝 הערות</div>
+              <div className="section-title"><AppIcon e="📝" /> הערות</div>
               <div className={selectedTrainee.notes ? "trainee-notes" : "trainee-unavailable-state"}>
                 {selectedTrainee.notes || "אין הערות עדיין."}
               </div>
@@ -958,7 +959,7 @@ function Trainees({ onOpenPrograms }) {
 
       {showForm && (
         <div className="card trainees-form-card">
-          <div className="section-title">{editingTraineeId ? "✏️ עריכת מתאמן" : "👤 הוספת מתאמן חדש"}</div>
+          <div className="section-title"><AppIcon e={editingTraineeId ? "✏️" : "👤"} /> {editingTraineeId ? "עריכת מתאמן" : "הוספת מתאמן חדש"}</div>
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">שם מלא *</label>
@@ -1001,7 +1002,7 @@ function Trainees({ onOpenPrograms }) {
             <label className="form-label">הערות</label>
             <textarea value={form.notes} onChange={(e) => handleField("notes", e.target.value)} className="form-textarea" placeholder="הערות נוספות" />
           </div>
-          <div className="section-title">💳 חבילה ותשלום</div>
+          <div className="section-title"><AppIcon e="💳" /> חבילה ותשלום</div>
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">שם החבילה</label>
@@ -1259,21 +1260,21 @@ function TraineeProfile() {
 
       <div className="trainee-profile-grid">
         <section className="card trainee-detail-card">
-          <div className="section-title">👤 פרטים אישיים</div>
+          <div className="section-title"><AppIcon e="👤" /> פרטים אישיים</div>
           <div className="trainee-detail-list">
-            <div><span className="trainee-detail-icon">📞</span><span><small>טלפון</small><strong>{profile.phone || "לא הוזן"}</strong></span></div>
-            <div><span className="trainee-detail-icon">🎂</span><span><small>גיל</small><strong>{age ?? "לא הוזן"}</strong></span></div>
-            <div><span className="trainee-detail-icon">📅</span><span><small>תאריך לידה</small><strong>{formatProfileDate(profile.birth_date)}</strong></span></div>
-            <div><span className="trainee-detail-icon">🏁</span><span><small>תחילת אימון</small><strong>{formatProfileDate(profile.start_date)}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="📞" /></span><span><small>טלפון</small><strong>{profile.phone || "לא הוזן"}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="🎂" /></span><span><small>גיל</small><strong>{age ?? "לא הוזן"}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="📅" /></span><span><small>תאריך לידה</small><strong>{formatProfileDate(profile.birth_date)}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="🏁" /></span><span><small>תחילת אימון</small><strong>{formatProfileDate(profile.start_date)}</strong></span></div>
           </div>
         </section>
 
         <section className="card trainee-detail-card">
-          <div className="section-title">🏋️ פרטי האימון</div>
+          <div className="section-title"><AppIcon e="🏋️" /> פרטי האימון</div>
           <div className="trainee-detail-list">
-            <div><span className="trainee-detail-icon">🏋️</span><span><small>סוג אימון</small><strong>{profile.training_type || "לא הוזן"}</strong></span></div>
-            <div><span className="trainee-detail-icon">🎯</span><span><small>יעד מרכזי</small><strong>{profile.main_goal || "לא הוזן"}</strong></span></div>
-            <div><span className="trainee-detail-icon">📈</span><span><small>מדד הצלחה</small><strong>{profile.success_metric || "לא הוזן"}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="🏋️" /></span><span><small>סוג אימון</small><strong>{profile.training_type || "לא הוזן"}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="🎯" /></span><span><small>יעד מרכזי</small><strong>{profile.main_goal || "לא הוזן"}</strong></span></div>
+            <div><span className="trainee-detail-icon"><AppIcon e="📈" /></span><span><small>מדד הצלחה</small><strong>{profile.success_metric || "לא הוזן"}</strong></span></div>
           </div>
         </section>
       </div>
@@ -1314,7 +1315,7 @@ function ActiveProgramCard({ program, completed, openWorkout, onOpen, onContinue
         )}
       </div>
       {openHere && (
-        <p className="trainee-program-card-open">▶️ אימון פתוח: {openWorkout.day_name}</p>
+        <p className="trainee-program-card-open"><AppIcon e="▶️" /> אימון פתוח: {openWorkout.day_name}</p>
       )}
       {openElsewhere && (
         <p className="trainee-program-card-open">
@@ -1500,7 +1501,7 @@ function TraineeHome({ onNavigate }) {
     if (!openWorkout && startableDays.length === 0) {
       return (
         <div className="trainee-home-quickstart-empty" role="status">
-          <strong>🏋️ התחלת אימון מרחוק</strong>
+          <strong><AppIcon e="🏋️" /> התחלת אימון מרחוק</strong>
           <small>
             {programs.length > 0
               ? "סוגי האימון בתוכנית עדיין בבנייה. כשרוני תוסיף אותם, אפשר יהיה להתחיל מכאן."
@@ -1520,7 +1521,7 @@ function TraineeHome({ onNavigate }) {
           aria-expanded={!openWorkout && startableDays.length > 1 ? choosingWorkout : undefined}
         >
           <span className="trainee-home-request-title">
-            {openWorkout ? "▶️ המשך האימון שהתחלת" : startingDayId ? "מתחיל..." : "🏋️ התחלת אימון מרחוק"}
+            {openWorkout ? <><AppIcon e="▶️" /> המשך האימון שהתחלת</> : startingDayId ? "מתחיל..." : <><AppIcon e="🏋️" /> התחלת אימון מרחוק</>}
           </span>
           <small>
             {openWorkout
@@ -1566,7 +1567,7 @@ function TraineeHome({ onNavigate }) {
 
       {onNavigate && (
         <button type="button" className="trainee-home-request" onClick={() => onNavigate("session-request")}>
-          <span className="trainee-home-request-title">📅 בקשת אימון אישי</span>
+          <span className="trainee-home-request-title"><AppIcon e="📅" /> בקשת אימון אישי</span>
           <small>
             {pendingRequests > 0
               ? pendingRequests === 1 ? "יש בקשה שממתינה לאישור" : `יש ${pendingRequests} בקשות שממתינות לאישור`
@@ -1602,7 +1603,7 @@ function TraineeHome({ onNavigate }) {
       <div className="trainee-home-layout">
         {multiplePrograms ? (
           <section className="card trainee-home-panel">
-            <div className="section-title">📋 התוכניות שלי</div>
+            <div className="section-title"><AppIcon e="📋" /> התוכניות שלי</div>
             <div className="trainee-program-cards">
               {programs.map((program) => (
                 <ActiveProgramCard
@@ -1618,7 +1619,7 @@ function TraineeHome({ onNavigate }) {
           </section>
         ) : (
         <section className="card trainee-home-panel">
-          <div className="section-title">📝 התוכנית השבועית</div>
+          <div className="section-title"><AppIcon e="📝" /> התוכנית השבועית</div>
           {!singleProgram ? (
             <div className="trainee-home-empty">אין תוכנית פעילה כרגע</div>
           ) : singleProgram.days.length === 0 ? (
@@ -1663,7 +1664,7 @@ function TraineeHome({ onNavigate }) {
 
         <div className="trainee-home-side">
           <section className="card trainee-home-panel">
-            <div className="section-title">📅 אימוני השבוע</div>
+            <div className="section-title"><AppIcon e="📅" /> אימוני השבוע</div>
             {sessions.length === 0 ? (
               <div className="trainee-home-empty">אין אימונים מתוכננים השבוע</div>
             ) : (
@@ -1684,7 +1685,7 @@ function TraineeHome({ onNavigate }) {
           </section>
 
           <section className="card trainee-home-panel">
-            <div className="section-title">🎯 היעד שלי</div>
+            <div className="section-title"><AppIcon e="🎯" /> היעד שלי</div>
             <p className="trainee-home-goal">{singleProgram?.goal || trainee.main_goal || "עדיין לא הוגדר יעד"}</p>
             {trainee.success_metric && <small className="muted">מדד הצלחה: {trainee.success_metric}</small>}
             {singleProgram?.end_date && (
@@ -1758,7 +1759,7 @@ function DeleteWorkoutConfirm({ traineeName, workout, deleting, error, onCancel,
       }}
     >
       <div className="modal delete-workout-modal slide-in" role="alertdialog" aria-modal="true" aria-labelledby="delete-workout-title" aria-describedby="delete-workout-text">
-        <div className="delete-workout-icon" aria-hidden="true">⚠️</div>
+        <div className="delete-workout-icon" aria-hidden="true"><AppIcon e="⚠️" /></div>
         <div className="modal-title" id="delete-workout-title">מחיקת אימון</div>
         <p className="delete-workout-text" id="delete-workout-text">
           למחוק את האימון של <strong>{name}</strong> מתאריך <strong>{date}</strong>? הפעולה אינה ניתנת לביטול.
@@ -1925,12 +1926,12 @@ function CompletedWorkoutDetails({ workout, reviewMode = false, traineeName = ""
         </div>
 
         {exercise.trainee_notes && (
-          <p className="completed-workout-note">💬 {exercise.trainee_notes}</p>
+          <p className="completed-workout-note"><AppIcon e="💬" /> {exercise.trainee_notes}</p>
         )}
 
         {exercise.video_url && (
           <div className="completed-workout-video">
-            <span>📹 סרטון מהמתאמן</span>
+            <span><AppIcon e="📹" /> סרטון מהמתאמן</span>
             <video controls playsInline preload="metadata" src={exercise.video_url}>
               הדפדפן לא תומך בצפייה בסרטון.
             </video>
@@ -2036,7 +2037,7 @@ function CompletedWorkoutDetails({ workout, reviewMode = false, traineeName = ""
                 disabled={saving || deleting}
                 onClick={openDeleteConfirm}
               >
-                {deleting ? "מוחק..." : "🗑 מחיקת אימון"}
+                {deleting ? "מוחק..." : <><AppIcon e="🗑" /> מחיקת אימון</>}
               </button>
               {deleteError && !confirmingDelete && <span className="workout-review-error" role="alert">{deleteError}</span>}
             </div>
@@ -2132,7 +2133,7 @@ function CompletedWorkoutsList({ workouts, traineeNamesById = {}, emptyText, rev
                 </small>
               </div>
               <div className="completed-workout-card-badges">
-                {hasVideo && <span className="badge badge-burg">📹 סרטון</span>}
+                {hasVideo && <span className="badge badge-burg"><AppIcon e="📹" />&nbsp;סרטון</span>}
                 <ReviewBadge workout={workout} reviewMode={reviewMode} />
                 <span aria-hidden="true">{isOpen ? "⌃" : "⌄"}</span>
               </div>
@@ -2166,7 +2167,7 @@ function WorkoutHistory({ workouts }) {
     <section className="workout-history">
       <div className="workout-history-heading">
         <div>
-          <h3>🕘 אימונים קודמים</h3>
+          <h3><AppIcon e="🕘" /> אימונים קודמים</h3>
           <p>האימונים שסיימת נשמרים לצפייה בלבד ואינם ניתנים לעריכה.</p>
         </div>
         <span className="badge badge-new">{workouts.length} אימונים</span>
@@ -2869,10 +2870,10 @@ function Workout() {
       <div className="live-tools">
         <ExerciseDemoVideo url={exercise.demo_video_url} path={exercise.demo_video_path} exerciseName={exercise.exercise_name} className="live-chip" label="▶ הדגמה" />
         <button type="button" className={`live-chip ${hasVideo ? "has" : ""} ${tool === "video" ? "on" : ""}`} aria-expanded={tool === "video"} aria-label={`צילום התרגיל${name}`} onClick={() => toggleTool(exercise, "video")}>
-          📹 {uploadingVideoIds[exercise.id] ? "מעלה…" : hasVideo ? "הסרטון שלי" : "צילום"}
+          <AppIcon e="📹" /> {uploadingVideoIds[exercise.id] ? "מעלה…" : hasVideo ? "הסרטון שלי" : "צילום"}
         </button>
         <button type="button" className={`live-chip ${hasNote ? "has" : ""} ${tool === "note" ? "on" : ""}`} aria-expanded={tool === "note"} aria-label={`הערה לתרגיל${name}`} onClick={() => toggleTool(exercise, "note")}>
-          ✎ {hasNote ? "ההערה שלי" : "הערה"}
+          <AppIcon e="✎" /> {hasNote ? "ההערה שלי" : "הערה"}
         </button>
       </div>
     );
@@ -2894,7 +2895,7 @@ function Workout() {
           </video>
         ) : (
           <div className="trainee-live-video-empty">
-            <span>📹</span>
+            <span><AppIcon e="📹" /></span>
             <div><strong>צלם את התרגיל</strong><small>סרטון קצר יעזור לרוני לתת משוב מדויק</small></div>
           </div>
         )}
@@ -2915,7 +2916,7 @@ function Workout() {
                   event.target.value = "";
                 }}
               />
-              {exercise.video_path ? "📹 צלם מחדש" : "📹 צלם עכשיו"}
+              <span><AppIcon e="📹" /> {exercise.video_path ? "צלם מחדש" : "צלם עכשיו"}</span>
             </label>
             <label className="trainee-live-video-button secondary">
               <input
@@ -2927,7 +2928,7 @@ function Workout() {
                   event.target.value = "";
                 }}
               />
-              {exercise.video_path ? "🖼️ החלף מהגלריה" : "🖼️ בחר מהגלריה"}
+              <span><AppIcon e="🖼️" /> {exercise.video_path ? "החלף מהגלריה" : "בחר מהגלריה"}</span>
             </label>
           </div>
         )}
@@ -3053,7 +3054,7 @@ function Workout() {
           </div>
         </header>
 
-        {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
+        {exercise.trainer_notes && <p className="live-coach"><AppIcon e="💬" /> {exercise.trainer_notes}</p>}
 
         {/* The history sheet is about weights and reps, so a cardio exercise
             shows last time's speeds without opening it. */}
@@ -3204,7 +3205,7 @@ function Workout() {
                   )}
                 </div>
                 {renderLastFeedback(exercise)}
-                {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
+                {exercise.trainer_notes && <p className="live-coach"><AppIcon e="💬" /> {exercise.trainer_notes}</p>}
                 {renderTools(exercise, true)}
                 {renderToolPanel(exercise)}
               </div>
@@ -3401,7 +3402,7 @@ function Workout() {
 
       {program.notes && (
         <section className="trainee-workout-note">
-          <span>💬</span>
+          <span><AppIcon e="💬" /></span>
           <div><strong>הערה מרוני</strong><p>{program.notes}</p></div>
         </section>
       )}
@@ -3617,7 +3618,7 @@ function Progress() {
         <section className="card trainee-progress-panel">
           <div className="trainee-progress-panel-heading">
             <div>
-              <h3>📊 עקביות בארבעת השבועות האחרונים</h3>
+              <h3><AppIcon e="📊" /> עקביות בארבעת השבועות האחרונים</h3>
               <p>מספר האימונים שהשלמת בכל שבוע</p>
             </div>
             {weeklyTarget > 0 && (
@@ -3643,7 +3644,7 @@ function Progress() {
         <section className="card trainee-progress-panel">
           <div className="trainee-progress-panel-heading">
             <div>
-              <h3>🎯 אבני הדרך שלי</h3>
+              <h3><AppIcon e="🎯" /> אבני הדרך שלי</h3>
               <p>הישגים שנפתחים לפי אימונים שהושלמו</p>
             </div>
           </div>
@@ -3667,7 +3668,7 @@ function Progress() {
       <section className="trainee-progress-recent">
         <div className="workout-history-heading">
           <div>
-            <h3>🕘 פעילות אחרונה</h3>
+            <h3><AppIcon e="🕘" /> פעילות אחרונה</h3>
             <p>שלושת האימונים האחרונים שהשלמת</p>
           </div>
         </div>
@@ -3760,7 +3761,7 @@ function Reviews({ focusWorkoutId = null, onFocusHandled }) {
     <div className="workout-reviews slide-in">
       <div className="workout-reviews-heading">
         <div>
-          <h2>📋 סקירות אימונים</h2>
+          <h2><AppIcon e="📋" /> סקירות אימונים</h2>
           <p>כל אימון שהסתיים, כולל הסטים, ההערות והסרטונים שהמתאמן שמר. כאן כותבים משוב לכל תרגיל ולאימון כולו.</p>
         </div>
         <button type="button" className="btn btn-outline btn-sm" disabled={loading} onClick={() => setReloadKey((key) => key + 1)}>
@@ -3813,39 +3814,39 @@ function Settings() {
   const [lang, setLang] = useState("he");
   const [checks, setChecks] = useState({ personal: false, online: false, group: false });
   const toggle = (k) => setChecks(p => ({ ...p, [k]: !p[k] }));
-  const pill = (on) => ({ fontSize: 11, padding: "3px 10px", borderRadius: 10, cursor: "pointer", background: on ? "#7C2D3E" : "#EDEBE6", color: on ? "#fff" : "#9E9A90" });
+  const pill = (on) => ({ fontSize: 13, padding: "6px 14px", borderRadius: 16, cursor: "pointer", background: on ? "#7C2D3E" : "#E3E3E8", color: on ? "#fff" : "#6A6A6F" });
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <h2 style={{ margin: 0, fontSize: 20, color: "#1E1C19" }}>הגדרות</h2>
-        <div style={{ fontSize: 13, color: "#9E9A90", marginTop: 4 }}>פרטי עסק, העדפות ואינטגרציות</div>
+        <h2 style={{ margin: 0, fontSize: 32, fontWeight: 700, lineHeight: 1.2, color: "#1C1C1E" }}>הגדרות</h2>
+        <div style={{ fontSize: 13, color: "#6A6A6F", marginTop: 4 }}>פרטי עסק, העדפות ואינטגרציות</div>
       </div>
       <NotificationSettings />
-      <div style={{ background: "#fff", borderRadius: 12, border: "0.5px solid #EDEBE6", padding: 20, marginBottom: 16 }}>
+      <div style={{ background: "#fff", borderRadius: 22, padding: 20, marginBottom: 16 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 12 }}>פרטי עסק</div>
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 12, color: "#9E9A90", marginBottom: 4 }}>שם העסק</div>
-          <div style={{ fontSize: 14, color: "#9E9A90", padding: "8px 12px", borderRadius: 8, border: "0.5px solid #EDEBE6", background: "#FAF8F5" }}>יתמלא לאחר חיבור נתונים</div>
+          <div style={{ fontSize: 13, color: "#6A6A6F", marginBottom: 4 }}>שם העסק</div>
+          <div style={{ fontSize: 14, color: "#6A6A6F", padding: "8px 12px", borderRadius: 12, background: "#F2F2F7" }}>יתמלא לאחר חיבור נתונים</div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "#9E9A90", marginBottom: 4 }}>תיאור קצר</div>
-          <div style={{ fontSize: 14, color: "#9E9A90", padding: "8px 12px", borderRadius: 8, border: "0.5px solid #EDEBE6", background: "#FAF8F5" }}>יתמלא לאחר חיבור נתונים</div>
+          <div style={{ fontSize: 13, color: "#6A6A6F", marginBottom: 4 }}>תיאור קצר</div>
+          <div style={{ fontSize: 14, color: "#6A6A6F", padding: "8px 12px", borderRadius: 12, background: "#F2F2F7" }}>יתמלא לאחר חיבור נתונים</div>
         </div>
       </div>
-      <div style={{ background: "#fff", borderRadius: 12, border: "0.5px solid #EDEBE6", padding: 20, marginBottom: 16 }}>
+      <div style={{ background: "#fff", borderRadius: 22, padding: 20, marginBottom: 16 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 12 }}>שפה</div>
         <div style={{ display: "flex", gap: 8 }}>
-          <div onClick={() => setLang("he")} style={{ fontSize: 13, padding: "6px 16px", borderRadius: 20, cursor: "pointer", background: lang === "he" ? "#F9F0F2" : "#fff", color: lang === "he" ? "#7C2D3E" : "#615E57", fontWeight: lang === "he" ? 600 : 400 }}>עברית</div>
-          <div onClick={() => setLang("en")} style={{ fontSize: 13, padding: "6px 16px", borderRadius: 20, cursor: "pointer", background: lang === "en" ? "#F9F0F2" : "#fff", color: lang === "en" ? "#7C2D3E" : "#615E57", fontWeight: lang === "en" ? 600 : 400 }}>English</div>
+          <div onClick={() => setLang("he")} style={{ fontSize: 13, padding: "9px 18px", borderRadius: 20, cursor: "pointer", background: lang === "he" ? "#F4EBED" : "#fff", color: lang === "he" ? "#7C2D3E" : "#55555A", fontWeight: lang === "he" ? 600 : 400 }}>עברית</div>
+          <div onClick={() => setLang("en")} style={{ fontSize: 13, padding: "9px 18px", borderRadius: 20, cursor: "pointer", background: lang === "en" ? "#F4EBED" : "#fff", color: lang === "en" ? "#7C2D3E" : "#55555A", fontWeight: lang === "en" ? 600 : 400 }}>English</div>
         </div>
       </div>
-      <div style={{ background: "#fff", borderRadius: 12, border: "0.5px solid #EDEBE6", padding: 20, marginBottom: 16 }}>
+      <div style={{ background: "#fff", borderRadius: 22, padding: 20, marginBottom: 16 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 12 }}>סוגי אימון</div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: "0.5px solid #EDEBE6" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: "0.5px solid #E3E3E8" }}>
           <div style={{ fontSize: 14 }}>אימון אישי</div>
           <div onClick={() => toggle("personal")} style={pill(checks.personal)}>{checks.personal ? "פעיל" : "כבוי"}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: "0.5px solid #EDEBE6" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: "0.5px solid #E3E3E8" }}>
           <div style={{ fontSize: 14 }}>אימון אונליין</div>
           <div onClick={() => toggle("online")} style={pill(checks.online)}>{checks.online ? "פעיל" : "כבוי"}</div>
         </div>
@@ -3854,22 +3855,22 @@ function Settings() {
           <div onClick={() => toggle("group")} style={pill(checks.group)}>{checks.group ? "פעיל" : "כבוי"}</div>
         </div>
       </div>
-      <div style={{ background: "#fff", borderRadius: 12, border: "0.5px solid #EDEBE6", padding: 20 }}>
+      <div style={{ background: "#fff", borderRadius: 22, padding: 20 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>אינטגרציות עתידיות</div>
-        <div style={{ fontSize: 12, color: "#9E9A90", marginBottom: 12 }}>חיבורים שיהיו זמינים בקרוב</div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderBottom: "0.5px solid #EDEBE6" }}>
+        <div style={{ fontSize: 13, color: "#6A6A6F", marginBottom: 12 }}>חיבורים שיהיו זמינים בקרוב</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderBottom: "0.5px solid #E3E3E8" }}>
           <div>
-            <div style={{ fontSize: 14, fontWeight: 500 }}>📅 Google Calendar</div>
-            <div style={{ fontSize: 12, color: "#9E9A90" }}>סנכרון אוטומטי של אימונים</div>
+            <div style={{ fontSize: 14, fontWeight: 500 }}><AppIcon e="📅" /> Google Calendar</div>
+            <div style={{ fontSize: 13, color: "#6A6A6F" }}>סנכרון אוטומטי של אימונים</div>
           </div>
-          <div style={{ fontSize: 11, color: "#9E9A90", background: "#FAF8F5", padding: "3px 8px", borderRadius: 10, border: "0.5px solid #EDEBE6" }}>בקרוב</div>
+          <div style={{ fontSize: 13, color: "#6A6A6F", background: "#F2F2F7", padding: "3px 8px", borderRadius: 10 }}>בקרוב</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0" }}>
           <div>
-            <div style={{ fontSize: 14, fontWeight: 500 }}>💬 WhatsApp</div>
-            <div style={{ fontSize: 12, color: "#9E9A90" }}>שליחת תזכורות אוטומטיות</div>
+            <div style={{ fontSize: 14, fontWeight: 500 }}><AppIcon e="💬" /> WhatsApp</div>
+            <div style={{ fontSize: 13, color: "#6A6A6F" }}>שליחת תזכורות אוטומטיות</div>
           </div>
-          <div style={{ fontSize: 11, color: "#9E9A90", background: "#FAF8F5", padding: "3px 8px", borderRadius: 10, border: "0.5px solid #EDEBE6" }}>בקרוב</div>
+          <div style={{ fontSize: 13, color: "#6A6A6F", background: "#F2F2F7", padding: "3px 8px", borderRadius: 10 }}>בקרוב</div>
         </div>
       </div>
     </div>
@@ -3916,7 +3917,7 @@ const ADMIN_GROUPS = [
     label: 'פיננסי ולו"ז',
     items: [
       { id: "schedule", icon: "📅", label: "לוח זמנים" },
-      { id: "session-requests", icon: "📅", label: "בקשות אימון" },
+      { id: "session-requests", icon: "🗓️", label: "בקשות אימון" },
       { id: "revenue",  icon: "💰", label: "כספים" },
     ],
   },
@@ -3946,15 +3947,15 @@ function NavItem({ item, active, onClick, badge = 0 }) {
   if (item.disabled) {
     return (
       <div className="slink" style={{ opacity: 0.38, cursor: "default", pointerEvents: "none" }}>
-        <span style={{ fontSize: 15 }}>{item.icon}</span>
+        <span className="slink-icon"><AppIcon e={item.icon} /></span>
         <span>{item.label}</span>
-        <span style={{ marginRight: "auto", fontSize: 10, color: "#9E9A90", background: "#F7F6F3", padding: "2px 7px", borderRadius: 8, border: "0.5px solid #EDEBE6" }}>בקרוב</span>
+        <span style={{ marginRight: "auto", fontSize: 13, color: "#6A6A6F", background: "#F2F2F7", padding: "2px 7px", borderRadius: 10 }}>בקרוב</span>
       </div>
     );
   }
   return (
     <div className={`slink${active ? " active" : ""}`} onClick={onClick}>
-      <span style={{ fontSize: 15 }}>{item.icon}</span>
+      <span className="slink-icon"><AppIcon e={item.icon} /></span>
       <span>{item.label}</span>
       {badge > 0 && <span className="slink-badge" aria-label={`${badge} ממתינות`}>{badge}</span>}
     </div>
@@ -4065,7 +4066,7 @@ export default function AppFullMigration({ onLogout, signingOut = false, signOut
   const groups = role === "admin" ? ADMIN_GROUPS : TRAINEE_GROUPS;
 
   return (
-    <div className="app" dir="rtl">
+    <div className={`app app-${role}`} dir="rtl">
 
       {/* Sidebar */}
       <div className={`sidebar${sidebarOpen ? " open" : ""}`}>
@@ -4074,9 +4075,9 @@ export default function AppFullMigration({ onLogout, signingOut = false, signOut
           <div className="sidebar-sub">RONI KALISKER</div>
         </div>
 
-        <div style={{ flex: 1, overflowY: "auto", paddingBottom: 8 }}>
+        <div className="nav-list" style={{ flex: 1, overflowY: "auto", paddingBottom: 8 }}>
           {groups.map(group => (
-            <div key={group.label}>
+            <div className="nav-group" key={group.label}>
               <div className="sidebar-section">{group.label}</div>
               {group.items.map(item => (
                 <NavItem
@@ -4118,14 +4119,15 @@ export default function AppFullMigration({ onLogout, signingOut = false, signOut
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen((open) => !open)}
           >
-            {sidebarOpen ? "✕" : "☰"}
+            <span aria-hidden="true">{sidebarOpen ? "✕" : "☰"}</span>
+            <span className="mobile-menu-label">{sidebarOpen ? "סגירה" : "תפריט"}</span>
           </button>
           <span className="topbar-title">{VIEW_TITLES[view] || view}</span>
           <div className="topbar-right">
             <button className="btn btn-ghost btn-sm">EN</button>
-            <button className="btn btn-ghost btn-sm">🔔</button>
+            <button className="btn btn-ghost btn-sm" aria-label="התראות"><AppIcon e="🔔" /></button>
             {signOutError && (
-              <span style={{ fontSize: 12, color: "#991B1B" }}>{signOutError}</span>
+              <span style={{ fontSize: 13, color: "#B3261E" }}>{signOutError}</span>
             )}
             {onLogout && (
               <button onClick={onLogout} disabled={signingOut} className="btn btn-outline btn-sm">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import {
   disablePushOnThisDevice,
   enablePushOnThisDevice,
@@ -176,7 +177,7 @@ export default function NotificationSettings() {
         <div className="push-settings-status on">
           <span className="push-settings-dot" />
           <div>
-            <strong>✅ התראות פעילות</strong>
+            <strong><AppIcon e="✅" /> התראות פעילות</strong>
             <span>המכשיר הזה יקבל עדכונים</span>
           </div>
         </div>
@@ -223,7 +224,7 @@ export default function NotificationSettings() {
 
   return (
     <section className="push-settings card" aria-labelledby="push-settings-title">
-      <h3 id="push-settings-title">🔔 התראות</h3>
+      <h3 id="push-settings-title"><AppIcon e="🔔" /> התראות</h3>
       <p className="push-settings-description">{DESCRIPTION}</p>
       {body}
       {notice && <p className="push-settings-notice" role="status">{notice}</p>}

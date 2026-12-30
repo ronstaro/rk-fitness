@@ -1,0 +1,608 @@
+/* Apple-style look for the whole app. Loaded after global.css and only
+   restyles it: no screen, wording or behaviour depends on this file. */
+
+/* ── READABLE SIZES: nothing on screen is smaller than 11px ─────────── */
+.week-time,
+.finance-chart-value,
+.trainee-live-set label small,
+.trainee-live-set-labels,
+.completed-workout-set.labels span,
+.trainee-live-round-item .trainee-live-set label span,
+.trainee-live-set label span { font-size: 11px; }
+.sidebar-sub,
+.sidebar-section,
+.slink-badge,
+.metric-label,
+.table th,
+.schedule-time-label,
+.mobile-nav-btn,
+.program-exercise-spec span,
+.dashboard-session-time small,
+.finance-chart-column,
+.finance-disclaimer,
+.weekly-goal-status,
+.weekly-goal-score span,
+.trainee-program-day-title small,
+.trainee-session small,
+.trainee-workout-dates small,
+.trainee-workout-metrics span,
+.trainee-workout-day-header p,
+.trainee-workout-exercise-name > span,
+.trainee-workout-exercise-name p,
+.trainee-workout-exercise-data dt,
+.trainee-live-video-empty small,
+.trainee-live-video-hint,
+.trainee-live-video-error,
+.trainee-live-exercise-note > span,
+.trainee-live-exercise-note small,
+.trainee-workout-finish-bar span,
+.live-unit-tag,
+.workout-reviews-metrics span,
+.completed-workout-summary span,
+.completed-workout-card-toggle small,
+.completed-workout-exercise .trainee-workout-exercise-name small,
+.completed-workout-set span,
+.completed-workout-note,
+.completed-workout-video > span,
+.trainee-progress-metrics span,
+.trainee-progress-metrics small,
+.trainee-progress-panel-heading p,
+.trainee-progress-weeks small,
+.trainee-progress-empty,
+.trainee-progress-milestones small,
+.trainee-group-letter,
+.trainee-exercise-group-title,
+.trainee-live-round > header span,
+.trainee-live-round-member em,
+.trainee-live-round-rest { font-size: 12px; }
+.metric-sub,
+.badge,
+.form-label,
+.text-xs,
+.tag,
+.nav-role-btn,
+.today-section-count,
+.today-card-sub,
+.ex-row-meta,
+.superset-header,
+.tpl-cat-title,
+.tpl-chip,
+.set-num,
+.rpe-pill,
+.stepper-num,
+.lead-list-contact,
+.lead-list-meta,
+.lead-list-followup,
+.lead-detail-label,
+.schedule-legend,
+.schedule-time-heading,
+.schedule-day-heading span,
+.schedule-event strong,
+.schedule-session-main small,
+.schedule-session-location,
+.trainee-card-footer,
+.trainee-self-profile-label,
+.trainee-self-profile-sync,
+.trainee-detail-list small,
+.trainee-detail-list dt,
+.program-summary-notes,
+.program-days-header h3 span,
+.program-day-title small,
+.program-exercise-name small,
+.program-video-btn,
+.program-video-add,
+.program-rest-form-hint,
+.program-rest-form-note,
+.program-group-title span,
+.program-connector button,
+.dashboard-eyebrow,
+.dashboard-stat-card span,
+.dashboard-stat-card small,
+.dashboard-panel-heading p,
+.dashboard-session-info span,
+.dashboard-task-row small,
+.dashboard-weekly-row span,
+.dashboard-weekly-row small,
+.finance-collection-alert p,
+.finance-data-alert,
+.finance-panel-heading p,
+.finance-paid-confirm label,
+.finance-source-tag,
+.finance-form-error,
+.finance-expense-row span,
+.finance-settings-message,
+.weekly-goal-person p,
+.weekly-goal-note label,
+.weekly-goal-note-actions span,
+.trainee-home-quickstart-choice > span,
+.trainee-home-quickstart-choice small,
+.trainee-home-metric > span,
+.trainee-home-metric small,
+.trainee-program-day-title > span,
+.trainee-exercise,
+.trainee-session strong,
+.trainee-workout-hero > span,
+.trainee-workout-note strong,
+.trainee-workout-note p,
+.trainee-workout-day-note,
+.trainee-workout-exercise-data dd,
+.trainee-workout-no-exercises,
+.trainee-workout-feedback,
+.trainee-live-set > strong,
+.trainee-live-set-check,
+.trainee-live-video-empty strong,
+.trainee-live-video-button,
+.trainee-workout-finish-bar strong,
+.rest-timer-text strong,
+.rest-timer-text span,
+.live-head-title p,
+.live-head-saved,
+.live-head-meta,
+.live-unit-main small,
+.live-focus-head p,
+.live-coach,
+.live-last-feedback strong,
+.live-focus-head .live-last-feedback strong,
+.live-prev,
+.live-prev-open,
+.live-member-prev,
+.live-record-tag,
+.history-sheet-head small,
+.history-sheet-stats span,
+.history-sheet-stats small,
+.history-sheet-trend,
+.history-row-when small,
+.history-row-tag,
+.history-sheet-note,
+.history-sheet-foot,
+.live-set-done-v small,
+.live-chip,
+.live-group-sub,
+.live-round-done,
+.live-member-target,
+.live-group-member-name small,
+.workout-history-heading p,
+.workout-reviews-heading p,
+.completed-workouts-empty,
+.exercise-compare,
+.exercise-compare-tag,
+.completed-workout-set strong,
+.workout-review-field span,
+.workout-review-status,
+.workout-delete-row,
+.workout-delete-row .workout-review-error,
+.delete-workout-details,
+.workout-trainer-feedback strong,
+.workout-review-pending,
+.trainee-progress-hero > div > span,
+.trainee-progress-hero p,
+.trainee-progress-milestones strong,
+.trainee-workout-group-header span,
+.completed-workout-group-header span,
+.trainee-live-group-type,
+.trainee-live-round-member strong,
+.program-demo-video,
+.program-demo-form-current,
+.program-demo-form-body small,
+.program-demo-form-file,
+.program-demo-form-notice,
+.program-demo-video-error,
+.session-request-row small,
+.session-request-admin-body small,
+.session-request-proof.empty,
+.session-request-tag,
+.session-request-history-note,
+.session-request-history-meta small,
+.session-request-history-sub,
+.session-request-proof-toggle,
+.push-settings-status span:not(.push-settings-dot),
+.push-settings-hint,
+.push-settings-devices small,
+.push-settings-tag { font-size: 13px; }
+
+/* ── TOKENS ─────────────────────────────────────────────────────────── */
+:root {
+  --burg-l: #9B3A4F;
+  --burg-pale: #F4EBED;
+  --mustard: #C9811A;
+  --mustard-pale: #FFF4E3;
+  --mustard-d: #8A5300;
+  --beige: #F2F2F7;
+  --gray-50: #F5F5F9;
+  --gray-100: #E5E5EA;
+  --gray-200: #D1D1D6;
+  --gray-300: #C7C7CC;
+  --gray-400: #6A6A6F;
+  --gray-500: #6A6A6F;
+  --gray-600: #55555A;
+  --gray-700: #3A3A3C;
+  --gray-900: #1C1C1E;
+  --success: #1D7A35;
+  --success-bg: #E7F5EB;
+  --warn: #9A4A00;
+  --warn-bg: #FFF1DF;
+  --danger: #B3261E;
+  --danger-bg: #FCEBEA;
+  --font: -apple-system, 'Heebo', sans-serif;
+  --font-serif: var(--font);
+  --radius: 16px;
+  --radius-lg: 22px;
+  --sidebar-w: 236px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+body { -webkit-font-smoothing: antialiased; line-height: 1.5; }
+.app { height: 100dvh; background: var(--beige); }
+button, a, .slink, [role="button"] { -webkit-tap-highlight-color: transparent; }
+.app-icon { display: inline-block; flex: none; vertical-align: -.22em; }
+.section-title > .app-icon, h2 > .app-icon, h3 > .app-icon, .program-demo-form-title > .app-icon { margin-inline-end: 3px; color: var(--burg); }
+.btn .app-icon, .live-chip .app-icon { width: 1.15em; height: 1.15em; }
+:focus-visible { outline: 2px solid var(--burg); outline-offset: 2px; }
+
+/* ── SHELL ──────────────────────────────────────────────────────────── */
+.topbar { height: 60px; background: transparent; border-bottom: 0; }
+.topbar-title { font-size: 15px; font-weight: 600; color: var(--gray-400); }
+.topbar .btn { min-height: 36px; background: #fff; border: 0; border-radius: 18px; color: var(--gray-900); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06); }
+.topbar .btn:hover { background: #E9E9EE; }
+.page { padding-top: 8px; }
+.mobile-menu-label { display: none; }
+.slink-icon { display: grid; place-items: center; width: 22px; font-size: 17px; color: var(--burg); }
+
+@media (min-width: 901px) {
+  .sidebar {
+    margin: 12px; margin-inline-end: 0; padding: 6px 2px;
+    border: 0; border-radius: 22px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 6px 24px rgba(0, 0, 0, .05);
+  }
+  .sidebar-brand { padding: 18px 20px 12px; border-bottom: 0; }
+  .sidebar-bottom { border-top: 0; }
+  .slink { min-height: 38px; padding: 7px 12px; border-radius: 12px; color: var(--gray-900); }
+  .slink.active { background: var(--burg); color: #fff; font-weight: 600; }
+  .slink.active .slink-icon { color: #fff; }
+  .slink.active .slink-badge { background: #fff; color: var(--burg); }
+}
+.sidebar-logo { font-weight: 700; }
+.sidebar-sub { color: var(--gray-400); }
+.sidebar-section { font-weight: 600; letter-spacing: 0; text-transform: none; }
+.slink-badge { min-width: 20px; padding: 1px 6px; font-weight: 600; }
+.nav-role-btn { min-height: 44px; border: 0; border-radius: 22px; background: var(--burg-pale); font-size: 13px; font-weight: 600; }
+
+/* ── TITLES ─────────────────────────────────────────────────────────── */
+.page-header-title, .trainees-page-header h2, .leads-page-header h2, .schedule-page-header h2, .programs-page-header h2,
+.finance-page-header h2, .workout-reviews-heading h2, .dashboard-welcome h2, .trainee-home-welcome h2,
+.trainee-workout-hero h2, .trainee-progress-hero h2 {
+  font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -.4px; color: var(--gray-900);
+}
+.schedule-section-title h3, .program-form-heading h3, .modal-title, .workout-history-heading h3,
+.trainee-profile-identity h2, .lead-profile-name, .program-summary-title h2 { font-weight: 700; letter-spacing: -.2px; }
+.section-title, .dashboard-panel-heading h3, .finance-panel-heading h3, .trainee-progress-panel-heading h3 { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+
+/* ── CARDS ──────────────────────────────────────────────────────────── */
+.card, .card-sm, .metric, .dashboard-stat-card, .trainee-card, .program-list-card, .program-day, .program-summary,
+.weekly-goal-card, .trainee-home-metric, .trainee-workout-metrics article, .trainee-progress-metrics article,
+.workout-reviews-metrics article, .trainee-program-card, .trainee-workout-empty, .completed-workouts-empty,
+.trainee-profile-hero, .lead-profile-hero, .lead-conversion-card, .session-request-history-card {
+  border: 0; border-radius: var(--radius-lg); background: #fff; box-shadow: none;
+}
+.metric.burg, .dashboard-stat-income { background: var(--burg-pale); }
+.metric.mustard { background: var(--mustard-pale); }
+.metric, .dashboard-stat-card { padding: 18px; }
+.metric-label { letter-spacing: 0; text-transform: none; font-weight: 500; }
+.metric-value, .dashboard-stat-card strong, .trainee-home-metric strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trainee-card:hover, .trainee-card:focus-visible, .program-list-card:hover, .program-list-card:focus-visible,
+.dashboard-stat-card:not(.dashboard-stat-card-static):hover { transform: none; box-shadow: 0 8px 26px rgba(0, 0, 0, .07); }
+.trainee-card { min-height: 0; }
+.trainee-card-program { border-radius: 14px; }
+.trainee-program-card.has-open-workout { box-shadow: inset 0 0 0 2px var(--burg); background: #fff; }
+.avatar, .weekly-goal-avatar { background: #EADDE0; }
+.trainee-detail-icon, .lead-detail-icon, .dashboard-task-icon { border-radius: 10px; color: var(--burg); background: var(--burg-pale); font-size: 16px; }
+.lead-list-row, .schedule-session-row, .dashboard-session-row, .dashboard-task-row, .dashboard-weekly-row,
+.finance-expense-row, .trainee-session, .trainee-detail-list > div, .lead-detail-row { border-color: var(--gray-100); }
+.dashboard-session-row, .dashboard-task-row, .dashboard-weekly-row { min-height: 56px; border-top-width: 1px; }
+.dashboard-session-row:hover, .dashboard-task-row:hover, .dashboard-weekly-row:hover { background: var(--gray-50); }
+.dashboard-session-info strong, .dashboard-task-row strong, .dashboard-weekly-row strong { font-size: 15px; }
+.dashboard-session-info span, .dashboard-task-row small, .dashboard-empty, .dashboard-panel-heading p, .dashboard-state, .dashboard-stat-card small, .dashboard-session-time small { color: var(--gray-400); }
+.dashboard-weekly-meter, .progress-bar, .workout-progress-bar, .live-head-progress, .weekly-goal-meter { background: var(--gray-100); }
+.today-card.urgent, .today-card.warn-border { border-right-width: 0; }
+
+/* Page openings: a large title on the ground instead of a coloured banner. */
+.dashboard-welcome, .trainee-home-welcome, .trainee-workout-hero, .trainee-progress-hero {
+  padding: 4px 2px 6px; border-radius: 0; background: transparent; color: var(--gray-900);
+}
+.dashboard-welcome-plain h2 { color: var(--gray-900); }
+.dashboard-welcome p, .trainee-home-welcome p, .trainee-home-welcome span:first-child, .trainee-workout-hero > span,
+.trainee-workout-hero > p, .trainee-progress-hero > div > span, .trainee-progress-hero p { opacity: 1; color: var(--gray-400); font-size: 15px; }
+.trainee-home-welcome .badge, .trainee-workout-dates small { border: 0; background: #EADDE0; color: var(--burg); }
+.trainee-workout-dates small { padding: 5px 12px; font-weight: 500; }
+.trainee-progress-hero .btn, .dashboard-light-button { border: 0; background: #fff; color: var(--burg); }
+.trainee-progress-hero .btn:hover, .dashboard-light-button:hover { background: var(--burg-pale); }
+
+/* ── BUTTONS, CHIPS, BADGES ─────────────────────────────────────────── */
+.btn { min-height: 44px; justify-content: center; border-radius: 22px; font-size: 15px; font-weight: 600; }
+.btn-sm { min-height: 36px; padding: 6px 14px; border-radius: 18px; font-size: 14px; }
+.btn-lg { min-height: 52px; border-radius: 26px; }
+.btn-outline { border: 0; background: #E9E9EE; color: var(--gray-900); }
+.btn-outline:hover { background: #DEDEE4; }
+.btn-ghost { color: var(--burg); }
+.btn-ghost:hover { background: var(--burg-pale); color: var(--burg); }
+.btn-whatsapp { background: #E4F6EA; color: #156B2E; }
+.btn-whatsapp:hover { background: #D3EFDC; }
+.btn-danger:hover { background: #F8D5D2; color: var(--danger); }
+.btn:active, .filter-chip:active, .live-chip:active { transform: scale(.98); }
+.filter-chip, .tpl-chip, .program-demo-form-options button {
+  min-height: 38px; padding: 6px 16px; border: 0; border-radius: 19px; background: #fff; color: var(--gray-900); font-size: 14px; font-weight: 500;
+}
+.filter-chip:hover { background: #E9E9EE; }
+.filter-chip.active { background: var(--burg); color: #fff; }
+.card .filter-chip:not(.active), .program-demo-form-options button:not(.active) { background: #EDEDF2; }
+.badge { padding: 4px 11px; font-weight: 600; font-size: 12.5px; }
+.badge-inactive { background: #EDEDF2; }
+.badge-new { background: #E6F0FB; color: #0A5CB0; }
+.status-completed { background: #E6F0FB; color: #0A5CB0; }
+.program-upcoming-link, .program-move-btn, .history-sheet-close { border: 0; background: #EDEDF2; color: var(--gray-900); }
+.program-upcoming-link { border-radius: 18px; }
+.program-move-btn { width: 40px; height: 40px; border-radius: 50%; }
+.program-video-btn { border: 0; border-radius: 16px; }
+.program-video-add { border-radius: 16px; }
+
+/* ── FORMS ──────────────────────────────────────────────────────────── */
+.form-label { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.form-input, .form-select, .form-textarea {
+  min-height: 46px; padding: 10px 14px; border: 1px solid transparent; border-radius: 14px; background: #F2F2F7; font-size: 16px;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--burg); background: #fff; }
+.programs-trainee-filter, .program-editor-switch .form-select { background-color: #fff; }
+.schedule-status-select, .lead-status-select, .trainee-status-select, .finance-status-select { min-height: 40px; padding-block: 6px; font-size: 14px; }
+.finance-status-select.unpaid { background: var(--mustard-pale); border-color: transparent; }
+.finance-payment-form .form-input, .finance-payment-form .form-select, .finance-expense-form .form-input, .finance-expense-form .form-select,
+.program-inline-form .form-input, .program-inline-form .form-select { background-color: #fff; }
+.finance-payment-form, .finance-expense-form, .program-inline-form, .tpl-panel { border: 0; border-radius: 18px; background: #F2F2F7; }
+.program-inline-form input, .program-inline-form textarea { background: #fff !important; min-height: 44px; border-radius: 12px !important; }
+.program-inline-form input[type="checkbox"], .program-inline-form input[type="radio"] { min-height: 0; }
+.program-form-section { border: 0; padding: 0; }
+.program-rest-form-note, .program-demo-form { border: 0; border-radius: 14px; }
+.alert-strip, .schedule-form-error, .schedule-error-strip, .trainee-workout-feedback, .session-request-note, .session-request-sent,
+.health-decl-strip, .workout-delete-notice, .finance-collection-alert, .finance-data-alert, .push-settings-steps { border: 0; border-radius: 14px; }
+.trainee-workout-feedback.success, .trainee-workout-feedback.error { border: 0; }
+.schedule-form-error, .schedule-error-strip { background: var(--danger-bg); color: var(--danger); }
+.finance-data-alert { background: #fff; }
+
+/* ── MODALS ─────────────────────────────────────────────────────────── */
+.modal-overlay { background: rgba(0, 0, 0, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.modal { border-radius: 26px; box-shadow: 0 20px 60px rgba(0, 0, 0, .2); }
+.modal-title { font-size: 21px; }
+.delete-workout-modal, .archive-program-modal { border-top: 0; }
+.delete-workout-icon, .archive-program-icon { color: var(--danger); }
+.archive-program-icon { color: var(--burg); }
+.history-sheet { border-radius: 26px 26px 0 0; }
+
+/* ── TRAINEE CARDS, LEADS ───────────────────────────────────────────── */
+.trainee-profile-identity h2, .lead-profile-name { font-size: 26px; }
+.trainee-unavailable-state, .session-request-history-empty { border-radius: 14px; }
+
+/* ── SCHEDULE ───────────────────────────────────────────────────────── */
+.schedule-legend .home, .schedule-kind-dot.home { background: #B26A00; }
+.schedule-event { border-right-width: 3px; border-radius: 9px; box-shadow: none; }
+.schedule-event strong { font-size: 12px; font-weight: 600; }
+.schedule-event span { font-size: 11px; opacity: 1; }
+.schedule-event.studio { background: #F1E2E6; }
+.schedule-event.home { background: #FCEBD2; color: #7A4900; }
+.schedule-day-heading.today { background: #fff; }
+.schedule-day-heading.today strong { padding: 1px 10px; border-radius: 12px; background: var(--burg); color: #fff; }
+
+/* ── PROGRAMS ───────────────────────────────────────────────────────── */
+.program-day-header { background: #fff; border-bottom-color: var(--gray-100); }
+.program-day-title h4 { font-size: 17px; font-weight: 700; color: var(--gray-900); }
+.program-exercise-group, .trainee-exercise-group, .trainee-workout-group, .completed-workout-group {
+  border: 0; border-inline-start: 3px solid var(--burg); border-radius: 14px; background: #F8F1F3;
+}
+.program-group-header { border-bottom-color: #E6D4D9; }
+.program-connector-cut button { background: #F8F1F3; }
+.program-add-exercise { min-height: 44px; border-radius: 22px; }
+.program-exercise-spec { border-radius: 11px; }
+
+/* ── FINANCE, WEEKLY GOALS ──────────────────────────────────────────── */
+.finance-net-metric { border: 0; }
+.finance-chart-bar, .trainee-progress-week-track span { background: var(--burg); }
+.finance-payment-unpaid td { background: var(--mustard-pale); }
+.finance-paid-confirm { border-radius: 14px; }
+.weekly-goal-progress { border-radius: 16px; }
+.weekly-goal-status { font-size: 12px; }
+
+/* ── TRAINEE HOME AND PROGRAM ───────────────────────────────────────── */
+.trainee-home-quickstart-button { border: 0; border-radius: 28px; padding: 14px 22px; }
+.trainee-home-quickstart-button strong { font-size: 17px; font-weight: 600; }
+.trainee-home-quickstart-choice, .trainee-home-request { border: 0; border-radius: 20px; }
+.trainee-home-request-title { font-size: 17px; font-weight: 600; }
+.trainee-home-quickstart-empty { border: 0; border-radius: 20px; background: #fff; }
+.trainee-program-day, .trainee-workout-exercise { border: 0; border-radius: 16px; background: #F5F5F9; }
+.trainee-program-day-title strong { font-size: 16px; }
+.trainee-exercise { font-size: 14px; border-radius: 12px; }
+.trainee-session strong { font-size: 15px; }
+.trainee-workout-note { border: 0; border-radius: 18px; }
+.trainee-workout-note > span { color: var(--mustard-d); }
+.trainee-workout-note p, .trainee-workout-day-note { font-size: 14px; }
+.trainee-workout-day-header h3 { font-size: 18px; }
+.trainee-workout-exercise-name strong { font-size: 15px; }
+.trainee-workout-exercise-data div { border-radius: 11px; }
+.trainee-workout-exercise-data dd { font-size: 14px; }
+.trainee-progress-milestones article { border: 0; border-radius: 16px; }
+.trainee-progress-milestones strong { font-size: 14px; }
+.trainee-progress-milestones article > span { border-radius: 50%; }
+
+/* ── LIVE WORKOUT ───────────────────────────────────────────────────── */
+.live-head-title h2 { font-size: 24px; font-weight: 700; letter-spacing: -.3px; }
+.live-focus { border: 0; box-shadow: 0 0 0 2px var(--burg), 0 8px 24px rgba(124, 45, 62, .1); }
+.live-focus.completed { box-shadow: 0 0 0 2px #BFE3CA; }
+.live-focus-head strong { font-size: 20px; font-weight: 700; }
+.live-focus-head .live-last-feedback strong { font-size: 13px; }
+.live-focus-head p, .live-coach { font-size: 14px; }
+.live-unit-row { min-height: 64px; border: 0; border-radius: 20px; }
+.live-unit-row.done { background: #fff; }
+.live-unit-row.partial { box-shadow: inset 0 0 0 1.5px var(--mustard); }
+.live-unit-num { border-radius: 50%; }
+.live-unit-main strong { font-size: 16px; }
+.live-chip { min-height: 40px; border: 0; background: #EDEDF2; color: var(--gray-900); font-weight: 500; }
+.live-chip.on, .live-chip.has { background: #EADDE0; color: var(--burg); }
+.live-last-feedback, .workout-trainer-feedback { border-inline-start: 0; border-radius: 14px; }
+.live-prev, .live-set-done { border-radius: 14px; }
+.live-set-done { min-height: 46px; }
+.trainee-live-set { border-radius: 16px; }
+.trainee-live-set input { min-height: 46px; border-width: 1.5px; border-radius: 12px; font-size: 17px; font-weight: 600; }
+.trainee-live-set > strong, .trainee-live-set-check { border-radius: 12px; }
+.trainee-live-set.upcoming { opacity: .85; }
+.trainee-live-round { border: 0; border-radius: 16px; background: #F5F5F9; }
+.trainee-live-round.current { background: #fff; box-shadow: 0 0 0 1.5px var(--burg); }
+.trainee-live-round.done { background: #F0F8F2; }
+.trainee-live-video { border: 0; border-radius: 16px; }
+.trainee-live-video-button { min-height: 48px; border-radius: 24px; font-size: 14px; }
+.trainee-live-video-button.secondary { border: 0; background: #EADDE0; }
+.trainee-live-exercise-note textarea { border-radius: 14px; }
+.trainee-workout-finish-bar { border: 0; border-radius: 22px; }
+.trainee-workout-finish-bar.early { background: #fff; }
+.trainee-workout-finish-bar strong { font-size: 15px; }
+.rest-timer { border-radius: 24px; background: #1C1C1E; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); padding: 10px 14px 11px; }
+.rest-timer-track div { background: #FF9F0A; }
+.rest-timer-text strong { opacity: 1; color: #D1D1D6; }
+.rest-timer-actions button { min-height: 44px; border: 0; border-radius: 22px; background: #3A3A3C; }
+.rest-timer-actions .rest-timer-skip { background: #fff; color: #1C1C1E; }
+.rest-timer.done { border: 0; background: #DFF3E5; }
+.rest-timer-close { width: 40px; height: 40px; border: 0; }
+
+/* ── HISTORY, REVIEWS ───────────────────────────────────────────────── */
+.completed-workout-card.open { box-shadow: 0 8px 26px rgba(0, 0, 0, .06); }
+.completed-workout-card-toggle { min-height: 64px; }
+.completed-workout-card-toggle strong { font-size: 16px; }
+.completed-workout-details { background: #F9F9FB; }
+.completed-workout-exercise, .completed-workout-summary article, .workout-review-general { border: 0; border-radius: 18px; }
+.completed-workout-set { border-radius: 11px; }
+.completed-workout-set span, .completed-workout-set strong { font-size: 13px; }
+.completed-workout-set.labels span { font-size: 11px; }
+.completed-workout-note { border-radius: 12px; font-size: 13px; }
+.workout-review-field textarea { border: 1px solid transparent; border-radius: 14px; background: #F2F2F7; font-size: 16px; }
+.workout-review-field textarea:focus { background: #fff; }
+
+/* ── REQUESTS, SETTINGS ─────────────────────────────────────────────── */
+.session-request-row { border: 0; border-radius: 16px; background: #F5F5F9; }
+.session-request-upload { border-radius: 18px; }
+.session-request-summary { border-radius: 16px; }
+.session-request-proof, .session-request-file img { border: 0; border-radius: 12px; }
+.push-settings { max-width: none; }
+.push-settings-status { border: 0; }
+
+/* ── PHONES AND TABLETS ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .main > .page { padding-top: 4px; padding-bottom: calc(104px + var(--safe-b)); }
+  .topbar { height: 56px; padding-top: env(safe-area-inset-top, 0px); box-sizing: content-box; }
+
+  /* Trainee: the menu itself becomes a tab bar with the same five screens. */
+  .app-trainee .mobile-menu-btn, .app-trainee .sidebar-brand, .app-trainee .sidebar-section { display: none; }
+  .app-trainee .sidebar, .app-trainee .sidebar.open {
+    inset: auto 10px calc(10px + var(--safe-b)); width: auto; max-width: 560px; height: auto; margin: 0 auto; padding: 5px; overflow: visible;
+    border: 0; border-radius: 30px; background: rgba(255, 255, 255, .86);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .14); transition: none;
+  }
+  .app-trainee .nav-list { padding: 0 !important; overflow: visible !important; }
+  .app-trainee .nav-group { display: flex; gap: 2px; }
+  .app-trainee .slink {
+    flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; gap: 2px; min-height: 62px; margin: 0; padding: 7px 1px 5px;
+    border-radius: 25px; color: #3A3A3C; font-size: 11px; font-weight: 500; line-height: 1.2; text-align: center;
+  }
+  .app-trainee .slink:hover { background: transparent; }
+  .app-trainee .slink.active { background: rgba(124, 45, 62, .11); color: var(--burg); font-weight: 600; }
+  .app-trainee .slink-icon { font-size: 20px; color: inherit; }
+  .app-trainee .sidebar-bottom { order: -1; margin: 0; padding: 0 4px 4px; border: 0; }
+  .app-trainee .sidebar-bottom:empty { display: none; }
+  .app-trainee .sidebar-bottom .nav-role-btn { min-height: 36px; border-radius: 18px; }
+  .app-trainee .main > .page:has(~ *), .app-trainee .main > .page { padding-bottom: calc(120px + var(--safe-b)); }
+  .app-trainee:has(.nav-role-btn) .main > .page { padding-bottom: calc(160px + var(--safe-b)); }
+  .app-trainee .trainee-workout-finish-bar { bottom: calc(92px + var(--safe-b)); }
+  .app-trainee .trainee-workout-finish-bar.early { bottom: auto; }
+
+  /* Roni: one large floating button that opens every screen as a tile. */
+  .app-admin .mobile-menu-btn {
+    position: fixed; z-index: 210; bottom: calc(16px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+    width: auto; min-width: 148px; height: 54px; gap: 10px; padding: 0 26px; border: 0; border-radius: 27px;
+    background: var(--burg); color: #fff; font-size: 20px; box-shadow: 0 8px 24px rgba(90, 30, 43, .35);
+  }
+  .app-admin .mobile-menu-label { display: inline; font-size: 17px; font-weight: 600; }
+  .app-admin .sidebar, .app-admin .sidebar.open {
+    inset: auto 0 0; width: auto; max-width: 560px; height: auto; max-height: calc(100dvh - 40px); margin: 0 auto;
+    padding: 6px 10px calc(92px + var(--safe-b)); border: 0; border-radius: 28px 28px 0 0; background: #F2F2F7; overflow-y: auto;
+  }
+  .app-admin .sidebar { visibility: hidden; transform: translateY(100%); box-shadow: none; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s; }
+  .app-admin .sidebar.open { visibility: visible; transform: none; box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+  .app-admin .sidebar-brand { display: flex; align-items: baseline; gap: 10px; padding: 12px 10px 2px; border: 0; }
+  .app-admin .sidebar-sub { margin: 0; }
+  .app-admin .nav-list { flex: none !important; overflow: visible !important; }
+  .app-admin .nav-group { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .app-admin .sidebar-section { grid-column: 1 / -1; padding: 8px 8px 0; }
+  .app-admin .slink {
+    grid-column: span 2; flex-direction: column; justify-content: center; gap: 5px; min-height: 76px; margin: 0; padding: 8px 4px; position: relative;
+    border-radius: 20px; background: #fff; color: var(--gray-900); font-size: 13px; font-weight: 500; line-height: 1.2; text-align: center;
+  }
+  .app-admin .slink:nth-child(2):nth-last-child(1) { grid-column: 1 / -1; flex-direction: row; min-height: 54px; gap: 10px; }
+  .app-admin .slink:nth-child(2):nth-last-child(2), .app-admin .slink:nth-child(3):nth-last-child(1),
+  .app-admin .slink:nth-child(5):nth-last-child(2), .app-admin .slink:nth-child(6):nth-last-child(1) { grid-column: span 3; }
+  .app-admin .slink-icon { font-size: 22px; }
+  .app-admin .slink.active { background: var(--burg); color: #fff; font-weight: 600; }
+  .app-admin .slink.active .slink-icon { color: #fff; }
+  .app-admin .slink .slink-badge { position: absolute; top: 8px; left: 10px; margin: 0; }
+  .app-admin .slink > span[style] { margin: 0 !important; }
+  .app-admin .sidebar-bottom { margin: 0; padding: 12px 0 0; border: 0; }
+  .app-admin .nav-role-btn { background: #fff; }
+}
+
+@media (max-width: 600px) {
+  .btn-sm { min-height: 40px; }
+  .card { padding: 18px 16px; }
+  .completed-workout-card { padding: 0; }
+  .lead-list, .schedule-session-list, .schedule-calendar { padding: 0; }
+  .trainee-card { min-height: 0; }
+  .trainee-live-set { border: 0; background: #F5F5F9; border-radius: 16px; }
+  .trainee-live-set.current { background: #fff; box-shadow: 0 0 0 1.5px var(--burg); }
+  .trainee-live-set input { background: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-admin .sidebar, .app-admin .sidebar.open, .slide-in { transition: none; animation: none; }
+}
+
+/* ── FINISHING ──────────────────────────────────────────────────────── */
+/* Selects draw their own arrow so it sits inside the rounded field. */
+.form-select {
+  -webkit-appearance: none; appearance: none; padding-left: 36px; background-repeat: no-repeat; background-position: left 14px center; background-size: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%236A6A6F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") !important;
+}
+.dashboard-stat-card small { overflow: visible; white-space: normal; }
+.dashboard-welcome .btn { background: #fff; color: var(--burg); }
+.weekly-goals-header h2 { font-size: 32px; font-weight: 700; line-height: 1.2; }
+.weekly-goal-note textarea, .trainee-live-exercise-note textarea {
+  display: block; width: 100%; padding: 11px 14px; border: 1px solid transparent; border-radius: 14px; background: #F2F2F7; color: var(--gray-900);
+  font-family: inherit; font-size: 16px; line-height: 1.4;
+}
+.weekly-goal-note textarea:focus, .trainee-live-exercise-note textarea:focus { outline: none; border-color: var(--burg); background: #fff; }
+.trainee-detail-list > div:has(> .trainee-detail-icon) { grid-template-columns: 34px minmax(0, 1fr); }
+.trainee-detail-list > div:has(> dt) { grid-template-columns: 110px minmax(0, 1fr); }
+.programs-filters { gap: 8px; }
+.card .trainee-program-card { background: #F5F5F9; }
+.completed-workout-exercise > header > .badge { align-self: flex-start; }
+.finance-main-grid > *, .finance-panel { min-width: 0; }
+.finance-chart-value { overflow: visible; }
+@media (max-width: 1180px) { .finance-main-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .page-header-title, .trainees-page-header h2, .leads-page-header h2, .schedule-page-header h2, .programs-page-header h2, .finance-page-header h2,
+  .workout-reviews-heading h2, .weekly-goals-header h2, .dashboard-welcome h2, .trainee-home-welcome h2, .trainee-workout-hero h2, .trainee-progress-hero h2 { font-size: 30px; }
+}
+@media (hover: none) {
+  .nav-role-btn:hover { background: var(--burg-pale); color: var(--burg); }
+  .trainee-card:hover, .program-list-card:hover, .dashboard-stat-card:not(.dashboard-stat-card-static):hover { box-shadow: none; }
+}
+.trainee-program-card-action, .push-settings-button, .delete-workout-actions .btn, .archive-program-actions .btn { min-height: 44px; }
+.rest-timer { padding: 7px 14px 9px; }
+@media (max-width: 900px) {
+  /* Focusing or jumping to a field never leaves it under the floating bar. */
+  .main { scroll-padding-bottom: calc(120px + var(--safe-b)); }
+}
+.session-requests-page, .session-request-form { grid-template-columns: minmax(0, 1fr); }
+.session-request-when { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.session-request-when .form-group { min-width: 0; }

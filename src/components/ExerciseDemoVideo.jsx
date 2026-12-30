@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import { getExerciseDemoVideoUrl } from "../services/programsService.js";
 import { normalizeVideoLink } from "../lib/videoLink.js";
 
@@ -22,6 +23,8 @@ export default function ExerciseDemoVideo({ url: externalUrl, path, exerciseName
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const content = label.startsWith("▶ ") ? <><AppIcon e="▶" /> {label.slice(2)}</> : label;
+
   async function show() {
     setOpen(true);
     setError("");
@@ -40,7 +43,7 @@ export default function ExerciseDemoVideo({ url: externalUrl, path, exerciseName
   if (externalLink) {
     return (
       <a className={className} style={style} href={externalLink} target="_blank" rel="noopener noreferrer">
-        {label}
+        {content}
       </a>
     );
   }
@@ -50,7 +53,7 @@ export default function ExerciseDemoVideo({ url: externalUrl, path, exerciseName
   return (
     <>
       <button type="button" className={className} style={style} onClick={show}>
-        {label}
+        {content}
       </button>
       {open && (
         <div

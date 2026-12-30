@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import { fetchLeads } from "../services/leadsService.js";
 import { fetchDashboardPayments } from "../services/dashboardService.js";
 import { fetchActivePrograms } from "../services/programsService.js";
@@ -374,7 +375,7 @@ export default function Dashboard({ onNavigate }) {
                   key={`lead-${lead.id}`}
                   onClick={() => onNavigate("leads")}
                 >
-                  <span className="dashboard-task-icon">📥</span>
+                  <span className="dashboard-task-icon"><AppIcon e="📥" /></span>
                   <span>
                     <strong>מעקב ליד: {lead.full_name}</strong>
                     <small>{formatDate(lead.follow_up_date)}</small>
@@ -388,7 +389,7 @@ export default function Dashboard({ onNavigate }) {
                   key={`payment-${payment.id}`}
                   onClick={() => onNavigate("revenue")}
                 >
-                  <span className="dashboard-task-icon">💳</span>
+                  <span className="dashboard-task-icon"><AppIcon e="💳" /></span>
                   <span>
                     <strong>תשלום ממתין: {payment.trainee_name}</strong>
                     <small>{formatCurrency(payment.amount)}</small>
@@ -402,7 +403,7 @@ export default function Dashboard({ onNavigate }) {
                   key={`online-payment-${trainee.id}`}
                   onClick={() => onNavigate("revenue")}
                 >
-                  <span className="dashboard-task-icon">{state.status === "overdue" ? "⏰" : "🗓️"}</span>
+                  <span className="dashboard-task-icon"><AppIcon e={state.status === "overdue" ? "⏰" : "🗓️"} /></span>
                   <span>
                     <strong>תשלום אונליין: {trainee.full_name}</strong>
                     <small>
@@ -418,7 +419,7 @@ export default function Dashboard({ onNavigate }) {
                   key={`birthday-${trainee.id}`}
                   onClick={() => onNavigate("trainees")}
                 >
-                  <span className="dashboard-task-icon">🎂</span>
+                  <span className="dashboard-task-icon"><AppIcon e="🎂" /></span>
                   <span>
                     <strong>יום הולדת: {trainee.full_name}</strong>
                     <small>

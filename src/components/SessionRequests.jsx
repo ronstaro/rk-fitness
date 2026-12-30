@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import { fetchTraineeProfile } from "../services/traineeHomeService.js";
 import {
   PROOF_ACCEPT,
@@ -286,7 +287,7 @@ export function TraineeSessionRequests() {
   return (
     <div className="session-requests-page">
       <section className="card session-request-card">
-        <div className="section-title">📅 בקשה לאימון אישי</div>
+        <div className="section-title"><AppIcon e="📅" /> בקשה לאימון אישי</div>
         {!eligible ? (
           <p className="session-request-info">
             בקשת אימון זמינה כרגע למתאמנים באימון אישי או אונליין. לתיאום אפשר לפנות ישירות לרוני.
@@ -344,7 +345,7 @@ export function TraineeSessionRequests() {
                     onChange={handleFile}
                     disabled={sending}
                   />
-                  <span>📎 צירוף צילום מסך של ההעברה · תמונה עד 10MB</span>
+                  <span><AppIcon e="📎" /> צירוף צילום מסך של ההעברה · תמונה עד 10MB</span>
                 </label>
               )}
             </div>

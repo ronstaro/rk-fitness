@@ -284,7 +284,7 @@ export default function AuthGate({ children }) {
     return (
       <div style={CENTER}>
         <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>R.K Fitness</div>
-        <div style={{ color: "#9E9A90", fontSize: 14 }}>
+        <div style={{ color: "#6A6A6F", fontSize: 14 }}>
           Supabase לא מוגדר. יש להוסיף קובץ <code>.env.local</code> עם{" "}
           <code>VITE_SUPABASE_URL</code> ו-<code>VITE_SUPABASE_PUBLISHABLE_KEY</code>.
         </div>
@@ -296,7 +296,7 @@ export default function AuthGate({ children }) {
   if (loading) {
     return (
       <div style={CENTER}>
-        <div style={{ color: "#9E9A90", fontSize: 16 }}>טוען...</div>
+        <div style={{ color: "#6A6A6F", fontSize: 16 }}>טוען...</div>
       </div>
     );
   }
@@ -320,7 +320,7 @@ export default function AuthGate({ children }) {
       return (
         <div style={CENTER}>
           <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>לא הצלחנו לטעון את החשבון</div>
-          <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
+          <div style={{ color: "#55555A", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
             כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.
           </div>
           <button type="button" onClick={retryStart} disabled={signingOut} style={retryButtonStyle}>
@@ -330,7 +330,7 @@ export default function AuthGate({ children }) {
             {signingOut ? "מתנתק..." : "התנתקות"}
           </button>
           {signOutError && (
-            <div style={{ color: "#b91c1c", fontSize: 13, marginTop: 12, textAlign: "center" }} role="alert">{signOutError}</div>
+            <div style={{ color: "#B3261E", fontSize: 13, marginTop: 12, textAlign: "center" }} role="alert">{signOutError}</div>
           )}
         </div>
       );
@@ -360,7 +360,7 @@ export default function AuthGate({ children }) {
       return (
         <div style={CENTER}>
           <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>אין הרשאת ניהול פעילה</div>
-          <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16 }}>
+          <div style={{ color: "#55555A", fontSize: 14, marginBottom: 16 }}>
             החשבון מחובר, אך עדיין לא שויך לעסק.
           </div>
           <button onClick={handleLogout} disabled={signingOut} style={{ ...inputStyle, cursor: "pointer" }}>
@@ -384,7 +384,7 @@ export default function AuthGate({ children }) {
     return (
       <div style={CENTER}>
         <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>אין חיבור כרגע</div>
-        <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
+        <div style={{ color: "#55555A", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
           כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.
         </div>
         <button type="button" onClick={retryStart} style={retryButtonStyle}>
@@ -436,8 +436,7 @@ export default function AuthGate({ children }) {
           maxWidth: 360,
           boxSizing: "border-box",
           padding: "40px 32px",
-          borderRadius: 16,
-          border: "1px solid #E5E2DC",
+          borderRadius: 26,
           background: "#fff",
           boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
           display: "flex",
@@ -446,12 +445,12 @@ export default function AuthGate({ children }) {
         }}
       >
         <div style={{ textAlign: "center", marginBottom: 8 }}>
-          <div style={{ fontSize: 26, fontWeight: 700, color: "#1E1C19" }}>R.K Fitness</div>
-          <div style={{ fontSize: 14, color: "#9E9A90", marginTop: 4 }}>כניסה לחשבון</div>
+          <div style={{ fontSize: 26, fontWeight: 700, color: "#1C1C1E" }}>R.K Fitness</div>
+          <div style={{ fontSize: 14, color: "#6A6A6F", marginTop: 4 }}>כניסה לחשבון</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <label style={{ fontSize: 13, color: "#4B4841" }}>אימייל</label>
+          <label style={{ fontSize: 13, color: "#48484A" }}>אימייל</label>
           <input
             type="email"
             value={email}
@@ -463,7 +462,7 @@ export default function AuthGate({ children }) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <label style={{ fontSize: 13, color: "#4B4841" }}>סיסמה</label>
+          <label style={{ fontSize: 13, color: "#48484A" }}>סיסמה</label>
           <input
             type="password"
             value={password}
@@ -479,17 +478,17 @@ export default function AuthGate({ children }) {
         )}
 
         {error && (
-          <div style={{ color: "#b91c1c", fontSize: 13, textAlign: "center" }} role="alert">{error}</div>
+          <div style={{ color: "#B3261E", fontSize: 13, textAlign: "center" }} role="alert">{error}</div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
           style={{
-            padding: "10px 0",
-            borderRadius: 8,
+            padding: "14px 0",
+            borderRadius: 14,
             border: "none",
-            background: submitting ? "#9E9A90" : "#7C2D3E",
+            background: submitting ? "#6A6A6F" : "#7C2D3E",
             color: "#fff",
             fontSize: 15,
             fontWeight: 600,
@@ -510,7 +509,7 @@ export default function AuthGate({ children }) {
             color: "#7C2D3E",
             fontSize: 13,
             cursor: "pointer",
-            textDecoration: "underline",
+            textDecoration: "none",
             padding: 0,
             alignSelf: "center",
           }}
@@ -525,7 +524,7 @@ export default function AuthGate({ children }) {
 const retryButtonStyle = {
   minWidth: 200,
   minHeight: 44,
-  borderRadius: 8,
+  borderRadius: 14,
   border: "none",
   background: "#7C2D3E",
   color: "#fff",
@@ -544,18 +543,18 @@ const linkButtonStyle = {
   color: "#7C2D3E",
   fontFamily: "inherit",
   fontSize: 14,
-  textDecoration: "underline",
+  textDecoration: "none",
   cursor: "pointer",
 };
 
 // 16px keeps iOS Safari from zooming the page when a field gets focus.
 const inputStyle = {
-  padding: "9px 12px",
-  borderRadius: 8,
-  border: "1px solid #E5E2DC",
+  padding: "13px 16px",
+  borderRadius: 14,
+  border: "1px solid transparent",
   fontSize: 16,
-  color: "#1E1C19",
-  background: "#FAFAF8",
+  color: "#1C1C1E",
+  background: "#F2F2F7",
   outline: "none",
   width: "100%",
   boxSizing: "border-box",

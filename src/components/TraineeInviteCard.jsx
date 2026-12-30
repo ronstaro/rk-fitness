@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import AppIcon from "./AppIcon.jsx";
 import {
   createTraineeInvite,
   getTraineeInviteStatus,
@@ -150,7 +151,7 @@ export default function TraineeInviteCard({ traineeId, traineeName, isLinked, wh
   return (
     <section className="card trainee-detail-card">
       <div className="flex-between">
-        <div className="section-title">🔗 גישה לאפליקציה</div>
+        <div className="section-title"><AppIcon e="🔗" /> גישה לאפליקציה</div>
         {!loading && !loadError && <span className={`badge ${badge.className}`}>{badge.label}</span>}
       </div>
 

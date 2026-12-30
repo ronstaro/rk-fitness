@@ -2476,6 +2476,10 @@ body.ltr .today-card.warn-border { border-right: none; border-left: 3px solid #F
 .live-last-feedback strong { display: block; color: var(--burg); font-size: 11px; }
 .live-last-feedback p { margin: 3px 0 0; color: var(--gray-900); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .live-group-member .live-last-feedback { margin-top: 4px; }
+.live-focus-head > div { flex: 1; min-width: 0; }
+.live-focus-head .live-last-feedback { margin: 6px 0 4px; }
+.live-focus-head .live-last-feedback strong { font-size: 11px; line-height: 1.4; }
+.live-focus-head .live-last-feedback p { margin-top: 3px; color: var(--gray-900); font-size: 13px; }
 .live-prev { margin-top: 8px; padding: 6px 10px; border-radius: 9px; background: var(--gray-50); color: var(--gray-400); font-size: 12px; }
 .live-prev bdi { color: var(--gray-600); font-weight: 600; }
 /* The "previous" line opens the exercise history; it stays one quiet line. */

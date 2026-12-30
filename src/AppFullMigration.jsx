@@ -3041,6 +3041,7 @@ function Workout() {
           <span className="live-unit-num" aria-hidden="true">{exercise.exercise_order}</span>
           <div>
             <strong>{exercise.exercise_name}</strong>
+            {renderLastFeedback(exercise)}
             <p>
               יעד: {cardio
                 ? cardioTargetText(exercise.prescribed_sets, exercise.target_speed_kmh)
@@ -3053,7 +3054,6 @@ function Workout() {
         </header>
 
         {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
-        {renderLastFeedback(exercise)}
 
         {/* The history sheet is about weights and reps, so a cardio exercise
             shows last time's speeds without opening it. */}
@@ -3203,8 +3203,8 @@ function Workout() {
                     </button>
                   )}
                 </div>
-                {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
                 {renderLastFeedback(exercise)}
+                {exercise.trainer_notes && <p className="live-coach">💬 {exercise.trainer_notes}</p>}
                 {renderTools(exercise, true)}
                 {renderToolPanel(exercise)}
               </div>

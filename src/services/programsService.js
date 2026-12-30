@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { wasRejectedByServer } from "../lib/requestOutcome.js";
 import { remapGroupIds } from "../lib/exerciseGroups.js";
 import { getBusinessOwnerId } from "./accessService.js";
 
@@ -460,7 +461,7 @@ export async function uploadExerciseDemoVideo(exercise, file) {
     .upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false });
   if (uploadError) throw uploadError;
 
-  const { data, error } = await supabase
+  const { data, error, status } = await supabase
     .from("program_exercises")
     .update({
       demo_video_path: path,
@@ -472,7 +473,10 @@ export async function uploadExerciseDemoVideo(exercise, file) {
     .single();
 
   if (error) {
-    await supabase.storage.from(DEMO_VIDEO_BUCKET).remove([path]);
+    // Without a clear refusal the row may already point to this file.
+    if (wasRejectedByServer(status)) {
+      await supabase.storage.from(DEMO_VIDEO_BUCKET).remove([path]);
+    }
     throw error;
   }
 

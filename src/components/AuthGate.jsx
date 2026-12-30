@@ -32,6 +32,8 @@ export default function AuthGate({ children }) {
   const [session, setSession] = useState(null);
   const [accessContext, setAccessContext] = useState(null);
   const [loading, setLoading] = useState(true);
+  // The saved login could not be checked (usually no connection).
+  const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -68,10 +70,11 @@ export default function AuthGate({ children }) {
         }
       } catch (accessError) {
         console.warn("Access check failed:", accessError?.name);
-        if (active) {
+        // Two checks can run at startup; a late failure must not undo one that
+        // already succeeded for the same user.
+        if (active && accessUserIdRef.current !== userId) {
           accessUserIdRef.current = null;
           setAccessContext(null);
-          setError("לא ניתן לבדוק את הרשאות החשבון. נסה להתחבר מחדש.");
         }
       } finally {
         if (active) setLoading(false);
@@ -100,7 +103,7 @@ export default function AuthGate({ children }) {
         console.warn("Session check failed:", sessionError?.name);
         if (active) {
           setSession(null);
-          setError("לא ניתן לבדוק את מצב ההתחברות. נסה להתחבר מחדש.");
+          setSessionCheckFailed(true);
         }
       } finally {
         if (active) setLoading(false);
@@ -119,6 +122,7 @@ export default function AuthGate({ children }) {
       if (active) {
         if (event === "PASSWORD_RECOVERY") setRecovery(true);
         if (event === "SIGNED_OUT") setRecovery(false);
+        if (newSession || event === "SIGNED_OUT") setSessionCheckFailed(false);
         // Same user, fresh tokens or new password: keep the current screen
         // instead of reloading access and remounting the app. Supabase also
         // sends SIGNED_IN for the same user every time the tab becomes visible
@@ -126,7 +130,7 @@ export default function AuthGate({ children }) {
         const sameUser = Boolean(newSession) && newSession.user.id === accessUserIdRef.current;
         if (
           newSession &&
-          (event === "TOKEN_REFRESHED" || event === "USER_UPDATED" || (sameUser && event === "SIGNED_IN"))
+          (event === "USER_UPDATED" || (sameUser && (event === "TOKEN_REFRESHED" || event === "SIGNED_IN")))
         ) {
           setSession(newSession);
           return;
@@ -148,6 +152,24 @@ export default function AuthGate({ children }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  // Supabase remembers a failed login refresh for a while and answers from that
+  // memory, so checking again in place can keep failing after the connection is
+  // back. A reload starts clean, but only once the site answers: reloading while
+  // offline would replace this screen with the browser's error page.
+  async function retryStart() {
+    setLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      await fetch(window.location.pathname, { method: "HEAD", cache: "no-store", signal: controller.signal });
+      window.location.reload();
+    } catch {
+      setLoading(false);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   // A tab opened from the confirmation email has no invite of its own; pick up
   // the one saved at signup when it belongs to the signed-in email.
@@ -297,13 +319,19 @@ export default function AuthGate({ children }) {
     if (!accessContext) {
       return (
         <div style={CENTER}>
-          <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>לא ניתן לאמת הרשאות</div>
-          <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16 }}>
-            נסה להתנתק ולהתחבר מחדש.
+          <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>לא הצלחנו לטעון את החשבון</div>
+          <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
+            כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.
           </div>
-          <button onClick={handleLogout} disabled={signingOut} style={{ ...inputStyle, cursor: "pointer" }}>
+          <button type="button" onClick={retryStart} disabled={signingOut} style={retryButtonStyle}>
+            נסה שוב
+          </button>
+          <button type="button" onClick={handleLogout} disabled={signingOut} style={linkButtonStyle}>
             {signingOut ? "מתנתק..." : "התנתקות"}
           </button>
+          {signOutError && (
+            <div style={{ color: "#b91c1c", fontSize: 13, marginTop: 12, textAlign: "center" }} role="alert">{signOutError}</div>
+          )}
         </div>
       );
     }
@@ -349,6 +377,24 @@ export default function AuthGate({ children }) {
       accountRole: accessContext?.role,
       accountUserId: session.user.id,
     });
+  }
+
+  // ── Saved login could not be checked ──────────────────────────────────────
+  if (sessionCheckFailed) {
+    return (
+      <div style={CENTER}>
+        <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>אין חיבור כרגע</div>
+        <div style={{ color: "#615E57", fontSize: 14, marginBottom: 16, textAlign: "center" }}>
+          כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.
+        </div>
+        <button type="button" onClick={retryStart} style={retryButtonStyle}>
+          נסה שוב
+        </button>
+        <button type="button" onClick={() => setSessionCheckFailed(false)} style={linkButtonStyle}>
+          למסך הכניסה
+        </button>
+      </div>
+    );
   }
 
   // ── Forgot password (signed out) ─────────────────────────────────────────
@@ -475,6 +521,32 @@ export default function AuthGate({ children }) {
     </div>
   );
 }
+
+const retryButtonStyle = {
+  minWidth: 200,
+  minHeight: 44,
+  borderRadius: 8,
+  border: "none",
+  background: "#7C2D3E",
+  color: "#fff",
+  fontFamily: "inherit",
+  fontSize: 16,
+  fontWeight: 600,
+  cursor: "pointer",
+};
+
+const linkButtonStyle = {
+  minHeight: 44,
+  marginTop: 8,
+  padding: "0 16px",
+  border: "none",
+  background: "none",
+  color: "#7C2D3E",
+  fontFamily: "inherit",
+  fontSize: 14,
+  textDecoration: "underline",
+  cursor: "pointer",
+};
 
 // 16px keeps iOS Safari from zooming the page when a field gets focus.
 const inputStyle = {

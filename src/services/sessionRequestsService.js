@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { wasRejectedByServer } from "../lib/requestOutcome.js";
 
 // Session requests (migration 025). The table is read-only for the app: every
 // change goes through an RPC that checks the rules on the server.
@@ -66,7 +67,7 @@ export function validatePaymentProof(file) {
 }
 
 // Trainee: upload the proof under {trainee}/{request}/, then create the
-// request with that same id. A failed request removes the uploaded file.
+// request with that same id. A refused request removes the uploaded file.
 export async function createMySessionRequest({ traineeId, date, startTime, note, file }) {
   validatePaymentProof(file);
 
@@ -77,7 +78,7 @@ export async function createMySessionRequest({ traineeId, date, startTime, note,
     .upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false });
   if (uploadError) throw uploadError;
 
-  const { data, error } = await supabase.rpc("create_my_session_request", {
+  const { data, error, status } = await supabase.rpc("create_my_session_request", {
     p_request_id: requestId,
     p_requested_date: date,
     p_requested_start_time: startTime,
@@ -86,8 +87,19 @@ export async function createMySessionRequest({ traineeId, date, startTime, note,
   });
 
   if (error) {
-    await supabase.storage.from(PROOF_BUCKET).remove([path]);
-    throw error;
+    if (wasRejectedByServer(status)) {
+      await supabase.storage.from(PROOF_BUCKET).remove([path]);
+      throw error;
+    }
+
+    // The reply was lost, so the request may already exist.
+    const { data: savedRequest } = await supabase
+      .from("session_requests")
+      .select("id")
+      .eq("id", requestId)
+      .maybeSingle();
+    if (!savedRequest) throw error;
+    return savedRequest.id;
   }
   return data;
 }

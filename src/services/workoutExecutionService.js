@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase.js";
+import { wasRejectedByServer } from "../lib/requestOutcome.js";
 
 const WORKOUT_VIDEO_BUCKET = "workout-videos";
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -30,52 +31,103 @@ function nullableNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
+// The API returns at most 1,000 rows per request and silently drops the rest,
+// and a long id list can exceed the URL limit. Details are therefore loaded in
+// small id batches, and each batch page by page.
+const DETAIL_ID_BATCH = 50;
+const DETAIL_PAGE_SIZE = 500;
+const SIGNED_URL_BATCH = 100;
+
+function inBatches(items, size) {
+  const batches = [];
+  for (let index = 0; index < items.length; index += size) {
+    batches.push(items.slice(index, index + size));
+  }
+  return batches;
+}
+
+async function fetchRowsByIds(table, columns, idColumn, ids, orderColumn) {
+  const batches = await Promise.all(
+    inBatches(ids, DETAIL_ID_BATCH).map(async (batch) => {
+      const rows = [];
+      for (;;) {
+        const { data, error } = await supabase
+          .from(table)
+          .select(columns)
+          .in(idColumn, batch)
+          .order(orderColumn, { ascending: true })
+          .order("id", { ascending: true })
+          .range(rows.length, rows.length + DETAIL_PAGE_SIZE - 1);
+
+        if (error) throw error;
+        rows.push(...(data ?? []));
+        if ((data?.length ?? 0) < DETAIL_PAGE_SIZE) return rows;
+      }
+    })
+  );
+  return batches.flat();
+}
+
+// One request signs many videos. A missing file only leaves its own exercise
+// without a player.
+async function signWorkoutVideos(paths) {
+  const urls = new Map();
+  await Promise.all(
+    inBatches(paths, SIGNED_URL_BATCH).map(async (batch) => {
+      const { data } = await supabase.storage
+        .from(WORKOUT_VIDEO_BUCKET)
+        .createSignedUrls(batch, 60 * 60);
+
+      for (const item of data ?? []) {
+        if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
+      }
+    })
+  );
+  return urls;
+}
+
+function groupBy(rows, column) {
+  const groups = new Map();
+  for (const row of rows) {
+    const group = groups.get(row[column]);
+    if (group) group.push(row);
+    else groups.set(row[column], [row]);
+  }
+  return groups;
+}
+
 async function attachWorkoutDetails(workouts) {
   if (workouts.length === 0) return [];
 
-  const workoutIds = workouts.map((workout) => workout.id);
-  const { data: exercises, error: exercisesError } = await supabase
-    .from("workout_log_exercises")
-    .select("id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, exercise_type, target_speed_kmh, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, trainer_feedback, exercise_group_id")
-    .in("workout_log_id", workoutIds)
-    .order("exercise_order", { ascending: true });
-
-  if (exercisesError) throw exercisesError;
-
-  const exerciseIds = (exercises ?? []).map((exercise) => exercise.id);
-  let sets = [];
-
-  if (exerciseIds.length > 0) {
-    const { data: setRows, error: setsError } = await supabase
-      .from("workout_log_sets")
-      .select("id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, speed_kmh, previous_speed_kmh, is_completed")
-      .in("workout_log_exercise_id", exerciseIds)
-      .order("set_order", { ascending: true });
-
-    if (setsError) throw setsError;
-    sets = setRows ?? [];
-  }
-
-  const exercisesWithVideos = await Promise.all(
-    (exercises ?? []).map(async (exercise) => {
-      if (!exercise.video_path) return { ...exercise, video_url: null };
-
-      const { data } = await supabase.storage
-        .from(WORKOUT_VIDEO_BUCKET)
-        .createSignedUrl(exercise.video_path, 60 * 60);
-
-      return { ...exercise, video_url: data?.signedUrl ?? null };
-    })
+  const exercises = await fetchRowsByIds(
+    "workout_log_exercises",
+    "id, workout_log_id, exercise_order, exercise_name, prescribed_sets, prescribed_reps, target_weight_kg, target_rir, exercise_type, target_speed_kmh, rest_seconds, trainer_notes, trainee_notes, is_completed, video_path, video_uploaded_at, trainer_feedback, exercise_group_id",
+    "workout_log_id",
+    workouts.map((workout) => workout.id),
+    "exercise_order"
   );
+
+  const [sets, videoUrls] = await Promise.all([
+    fetchRowsByIds(
+      "workout_log_sets",
+      "id, workout_log_exercise_id, set_order, weight_kg, completed_reps, rir, previous_weight_kg, previous_reps, previous_rir, speed_kmh, previous_speed_kmh, is_completed",
+      "workout_log_exercise_id",
+      exercises.map((exercise) => exercise.id),
+      "set_order"
+    ),
+    signWorkoutVideos(exercises.map((exercise) => exercise.video_path).filter(Boolean)),
+  ]);
+
+  const exercisesByWorkout = groupBy(exercises, "workout_log_id");
+  const setsByExercise = groupBy(sets, "workout_log_exercise_id");
 
   return workouts.map((workout) => ({
     ...workout,
-    exercises: exercisesWithVideos
-      .filter((exercise) => exercise.workout_log_id === workout.id)
-      .map((exercise) => ({
-        ...exercise,
-        sets: sets.filter((set) => set.workout_log_exercise_id === exercise.id),
-      })),
+    exercises: (exercisesByWorkout.get(workout.id) ?? []).map((exercise) => ({
+      ...exercise,
+      video_url: videoUrls.get(exercise.video_path) ?? null,
+      sets: setsByExercise.get(exercise.id) ?? [],
+    })),
   }));
 }
 
@@ -270,7 +322,7 @@ export async function uploadExerciseVideo({
 
   if (uploadError) throw uploadError;
 
-  const { data: savedExercise, error: updateError } = await supabase
+  let { data: savedExercise, error: updateError, status } = await supabase
     .from("workout_log_exercises")
     .update({ video_path: path, video_uploaded_at: new Date().toISOString() })
     .eq("id", exerciseId)
@@ -279,8 +331,20 @@ export async function uploadExerciseVideo({
     .single();
 
   if (updateError) {
-    await supabase.storage.from(WORKOUT_VIDEO_BUCKET).remove([path]);
-    throw updateError;
+    if (wasRejectedByServer(status)) {
+      await supabase.storage.from(WORKOUT_VIDEO_BUCKET).remove([path]);
+      throw updateError;
+    }
+
+    // The reply was lost, so the video may already be saved. Check, and keep
+    // the file when it is still unclear.
+    const { data: currentExercise } = await supabase
+      .from("workout_log_exercises")
+      .select("id, video_path, video_uploaded_at")
+      .eq("id", exerciseId)
+      .maybeSingle();
+    if (currentExercise?.video_path !== path) throw updateError;
+    savedExercise = currentExercise;
   }
 
   if (previousPath && previousPath !== path) {

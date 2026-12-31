@@ -614,3 +614,43 @@ button, a, .slink, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .trainee-card .avatar, .trainee-card-program .btn { flex-shrink: 0; }
 @media (max-width: 900px) { .trainee-card-footer span:first-child { white-space: normal; } }
 .trainee-card-program { margin-bottom: 14px; }
+
+/* Google Calendar (stage 1, read only): events from Roni's calendars in the
+   schedule, overlap warnings and the settings card. */
+.schedule-legend .google { background: #3F64B5; }
+.schedule-event.google { color: #24427F; background: #E7EEFB; border-right-color: #3F64B5; border-right-style: dashed; }
+.schedule-event.google.free { opacity: .6; }
+.schedule-google-allday { display: block; max-width: calc(100% - 8px); margin-top: 4px; padding: 2px 8px; border: 0; border-radius: 8px; background: #E7EEFB; color: #24427F; font: inherit; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.schedule-google-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: #FFF6DB; color: #6E5200; font-size: 13px; }
+.schedule-google-warning { display: grid; gap: 4px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #FFF6DB; color: #6E5200; font-size: 13px; }
+.schedule-google-warning strong { font-size: 14px; color: #5A4300; }
+.schedule-google-warning .btn { justify-self: start; margin-top: 6px; min-height: 40px; }
+.schedule-google-modal { max-width: 420px; }
+.schedule-google-modal-line { margin: 8px 0 0; font-size: 14px; color: #3A3A3C; }
+.schedule-google-modal-line.muted { color: #6A6A6F; font-size: 13px; }
+.gcal-settings { margin-bottom: 16px; }
+.gcal-settings-lead { margin: 0 0 10px; font-size: 14px; color: #3A3A3C; }
+.gcal-settings-email { display: block; unicode-bidi: plaintext; text-align: right; overflow-wrap: anywhere; }
+.gcal-settings-warning { text-align: right; color: #6E5200; margin: 0 0 12px; }
+.gcal-calendar-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.gcal-calendar-list li { border-top: 0.5px solid #E3E3E8; }
+.gcal-calendar-list label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; cursor: pointer; }
+.gcal-calendar-list input { width: 20px; height: 20px; accent-color: #7C2D3E; flex: none; }
+.gcal-calendar-name { display: grid; min-width: 0; }
+.gcal-calendar-name strong { font-size: 14.5px; font-weight: 500; overflow-wrap: anywhere; }
+.gcal-calendar-name small { font-size: 12.5px; color: #6A6A6F; }
+.gcal-calendar-color { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; vertical-align: middle; }
+.gcal-disconnect-confirm p { margin: 0 0 10px; font-size: 13.5px; color: #3A3A3C; }
+.gcal-settings a { color: #7C2D3E; }
+.gcal-sync { margin: 4px 0 14px; padding-top: 14px; border-top: 0.5px solid #E3E3E8; }
+.gcal-sync-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.gcal-sync-head strong { font-size: 15px; font-weight: 600; }
+.push-settings-tag.off { background: #F2F2F7; color: #6A6A6F; }
+.gcal-sync-text { margin: 0 0 12px; font-size: 13px; color: #6A6A6F; line-height: 1.55; }
+.gcal-sync-form { display: grid; gap: 10px; }
+.gcal-sync-form .form-group { margin: 0; }
+.gcal-sync-issues { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #FFF6DB; color: #5A4300; font-size: 13px; }
+.gcal-sync-issues ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.gcal-sync-issues li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.gcal-sync-issues .btn { min-height: 36px; }
+.gcal-sync-issues small { color: #6E5200; }

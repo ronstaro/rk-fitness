@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/oauth/google", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/privacy.html" }
+  ]
+}

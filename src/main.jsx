@@ -6,7 +6,9 @@ import AppFullMigration from './AppFullMigration.jsx'
 import AuthGate from './components/AuthGate.jsx'
 import { registerServiceWorker } from './lib/pushNotifications.js'
 import { capturePendingReview } from './lib/reviewLink.js'
+import { captureGoogleOAuthCallback } from './lib/googleOAuthCallback.js'
 
+captureGoogleOAuthCallback()
 capturePendingReview()
 registerServiceWorker()
 

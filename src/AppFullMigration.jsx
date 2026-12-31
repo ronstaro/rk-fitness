@@ -18,6 +18,7 @@ import TraineeInviteCard from "./components/TraineeInviteCard.jsx";
 import ExerciseDemoVideo from "./components/ExerciseDemoVideo.jsx";
 import ExerciseHistorySheet from "./components/ExerciseHistorySheet.jsx";
 import NotificationSettings from "./components/NotificationSettings.jsx";
+import GoogleCalendarSettings from "./components/GoogleCalendarSettings.jsx";
 import { TraineeSessionRequests } from "./components/SessionRequests.jsx";
 import { fetchMySessionRequests, fetchPendingSessionRequestCount } from "./services/sessionRequestsService.js";
 import {
@@ -29,6 +30,7 @@ import {
 } from "./lib/navigationMemory.js";
 import { syncPushSubscription } from "./lib/pushNotifications.js";
 import { onNotificationReviewClick, takePendingReview } from "./lib/reviewLink.js";
+import { hasPendingGoogleOAuth } from "./lib/googleOAuthCallback.js";
 import { buildExerciseHistory, buildWorkoutComparisons, compareTopSets, comparisonTagText, detectRecord, exerciseNameKey, latestTrainerFeedback, recordText, topSet, topSetText } from "./lib/exerciseProgress.js";
 import { MAX_SPEED_KMH, cardioTargetText, isCardio, roundsText, speedText } from "./lib/cardio.js";
 import { GROUP_LETTERS, buildRoundUnits, groupLabel, groupRestSeconds, roundProgress } from "./lib/exerciseGroups.js";
@@ -3822,6 +3824,7 @@ function Settings() {
         <div style={{ fontSize: 13, color: "#6A6A6F", marginTop: 4 }}>פרטי עסק, העדפות ואינטגרציות</div>
       </div>
       <NotificationSettings />
+      <GoogleCalendarSettings />
       <div style={{ background: "#fff", borderRadius: 22, padding: 20, marginBottom: 16 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 12 }}>פרטי עסק</div>
         <div style={{ marginBottom: 12 }}>
@@ -3858,13 +3861,6 @@ function Settings() {
       <div style={{ background: "#fff", borderRadius: 22, padding: 20 }}>
         <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 4 }}>אינטגרציות עתידיות</div>
         <div style={{ fontSize: 13, color: "#6A6A6F", marginBottom: 12 }}>חיבורים שיהיו זמינים בקרוב</div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0", borderBottom: "0.5px solid #E3E3E8" }}>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 500 }}><AppIcon e="📅" /> Google Calendar</div>
-            <div style={{ fontSize: 13, color: "#6A6A6F" }}>סנכרון אוטומטי של אימונים</div>
-          </div>
-          <div style={{ fontSize: 13, color: "#6A6A6F", background: "#F2F2F7", padding: "3px 8px", borderRadius: 10 }}>בקרוב</div>
-        </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 0" }}>
           <div>
             <div style={{ fontSize: 14, fontWeight: 500 }}><AppIcon e="💬" /> WhatsApp</div>
@@ -3978,6 +3974,8 @@ function restoreScreen(accountRole, accountUserId) {
     ? rememberedRole
     : accountRole;
   const allowedViews = role === "admin" ? ADMIN_VIEWS : TRAINEE_VIEWS;
+  // Back from the Google consent screen: open the settings card that finishes it.
+  if (accountRole === "admin" && hasPendingGoogleOAuth()) return { role: "admin", view: "settings" };
   const view = readNavigation("app:view", defaultView(role), (value) => allowedViews.has(value));
   return { role, view };
 }

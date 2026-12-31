@@ -9,6 +9,7 @@ import {
   updateSession,
   updateSessionStatus,
 } from "../services/sessionsService.js";
+import { fetchGoogleEvents, findGoogleConflict, kickGoogleSync } from "../services/googleCalendarService.js";
 
 const DAY_START = 6;
 const DAY_END = 22;
@@ -140,6 +141,49 @@ function hasOverlap(date, startTime, duration, sessions, ignoredId = null) {
   });
 }
 
+// Google events arrive as ISO times. The grid works in Israel local time.
+function mapGoogleEvent(event) {
+  if (event.all_day) {
+    return { ...event, date: event.start.slice(0, 10), startTime: "", durationMinutes: 0 };
+  }
+  const start = new Date(event.start);
+  const end = new Date(event.end);
+  const startTime = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+  const durationMinutes = Math.max(15, Math.round((end - start) / 60_000));
+  return { ...event, date: localDateKey(start), startTime, durationMinutes };
+}
+
+// These answers mean "no calendar to show" rather than a failure.
+const GOOGLE_QUIET_ERRORS = new Set(["not_connected", "forbidden", "not_configured"]);
+
+function googleTimeText(event) {
+  return event.all_day ? "כל היום" : `${event.startTime}–${addMinutes(event.startTime, event.durationMinutes)}`;
+}
+
+// Loads the Google events of [from, to) for the schedule and the overlap
+// warnings. Read only; silently empty when no calendar is connected.
+function useGoogleEvents(from, to) {
+  const [state, setState] = useState({ events: [], status: "loading" });
+  const fromTime = from.getTime();
+  const toTime = to.getTime();
+  useEffect(() => {
+    let active = true;
+    setState((current) => ({ ...current, status: "loading" }));
+    fetchGoogleEvents(new Date(fromTime), new Date(toTime))
+      .then((events) => active && setState({ events: events.map(mapGoogleEvent), status: "ok" }))
+      .catch((error) => {
+        if (!active) return;
+        const quiet = GOOGLE_QUIET_ERRORS.has(error?.code);
+        if (!quiet) console.warn("Google events failed:", error?.code);
+        setState({ events: [], status: quiet ? "off" : error?.code === "invalid_grant" ? "expired" : "error" });
+      });
+    return () => {
+      active = false;
+    };
+  }, [fromTime, toTime]);
+  return state;
+}
+
 export default function Schedule() {
   const [sessions, setSessions] = useState([]);
   const [trainees, setTrainees] = useState([]);
@@ -156,6 +200,8 @@ export default function Schedule() {
   const [saving, setSaving] = useState(false);
   const [rowActionId, setRowActionId] = useState(null);
   const [rowError, setRowError] = useState("");
+  const [googleWarning, setGoogleWarning] = useState(null);
+  const [selectedGoogleEvent, setSelectedGoogleEvent] = useState(null);
   const actionLockRef = useRef(false);
 
   const weekDays = useMemo(
@@ -165,6 +211,13 @@ export default function Schedule() {
   const weekKeys = useMemo(() => weekDays.map(localDateKey), [weekDays]);
   const todayKey = localDateKey(new Date());
   const hours = Array.from({ length: DAY_END - DAY_START }, (_, index) => DAY_START + index);
+  const weekFrom = useMemo(() => {
+    const date = new Date(weekStart);
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }, [weekStart]);
+  const weekTo = useMemo(() => addDays(weekFrom, 7), [weekFrom]);
+  const google = useGoogleEvents(weekFrom, weekTo);
 
   async function loadData() {
     setLoading(true);
@@ -271,6 +324,7 @@ export default function Schedule() {
 
   function closeForm(force = false) {
     if (saving && !force) return;
+    setGoogleWarning(null);
     setShowForm(false);
     setEditingSessionId(null);
     setForm(emptyForm());
@@ -279,10 +333,23 @@ export default function Schedule() {
 
   function handleField(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
+    setGoogleWarning(null);
   }
 
-  async function handleSave(event) {
-    event.preventDefault();
+  // Google events of one day: from the loaded week, or fetched for that day.
+  async function googleEventsOn(date) {
+    if (weekKeys.includes(date)) return google.status === "ok" ? google.events : [];
+    if (google.status === "off") return [];
+    const from = new Date(`${date}T00:00:00`);
+    try {
+      return (await fetchGoogleEvents(from, addDays(from, 1))).map(mapGoogleEvent);
+    } catch {
+      return [];
+    }
+  }
+
+  async function handleSave(event, { ignoreGoogle = false } = {}) {
+    event?.preventDefault?.();
     if (actionLockRef.current || saving || rowActionId) return;
 
     const duration = Number(form.durationMinutes);
@@ -299,10 +366,21 @@ export default function Schedule() {
       setFormError("קיים אימון חופף בזמן שנבחר.");
       return;
     }
-
     actionLockRef.current = true;
     setSaving(true);
     setFormError("");
+
+    // A Google event in the same time is a warning, not a block.
+    if (!ignoreGoogle && form.status !== "בוטל") {
+      const conflict = findGoogleConflict(await googleEventsOn(form.date), form.date, form.startTime, duration);
+      if (conflict) {
+        setGoogleWarning(mapGoogleEvent(conflict));
+        actionLockRef.current = false;
+        setSaving(false);
+        return;
+      }
+    }
+    setGoogleWarning(null);
     const payload = {
       traineeId: form.traineeId,
       date: form.date,
@@ -325,6 +403,7 @@ export default function Schedule() {
         const row = await createSession(payload);
         setSessions((current) => [...current, mapSession(row, trainees)]);
       }
+      if (google.status === "ok") kickGoogleSync();
       closeForm(true);
     } catch (error) {
       console.error(
@@ -353,6 +432,7 @@ export default function Schedule() {
       setSessions((current) =>
         current.map((session) => (session.id === id ? updated : session))
       );
+      if (google.status === "ok") kickGoogleSync();
     } catch (error) {
       console.error("Session status update error:", error);
       setRowError("לא ניתן לעדכן את סטטוס האימון.");
@@ -372,6 +452,7 @@ export default function Schedule() {
     try {
       await deleteSession(id);
       setSessions((current) => current.filter((session) => session.id !== id));
+      if (google.status === "ok") kickGoogleSync();
       if (editingSessionId === id) closeForm();
     } catch (error) {
       console.error("Session delete error:", error);
@@ -459,8 +540,16 @@ export default function Schedule() {
           <span><i className="home" />בית המתאמן</span>
           <span><i className="online" />אונליין</span>
           <span><i className="blocked" />בוטל / חסום</span>
+          {google.status === "ok" && <span><i className="google" />יומן Google</span>}
         </div>
       </section>
+
+      {google.status === "error" && (
+        <div className="schedule-google-note">לא ניתן לטעון את יומן Google כרגע. האימונים של האפליקציה מוצגים כרגיל.</div>
+      )}
+      {google.status === "expired" && (
+        <div className="schedule-google-note">החיבור ליומן Google פג. אפשר להתחבר מחדש בהגדרות.</div>
+      )}
 
       {rowError && <div className="schedule-error-strip">{rowError}</div>}
 
@@ -477,6 +566,19 @@ export default function Schedule() {
                 >
                   <span>יום {DAY_NAMES[index]}</span>
                   <strong>{formatShortDate(key)}</strong>
+                  {google.events
+                    .filter((item) => item.all_day && item.date === key)
+                    .map((item) => (
+                      <button
+                        type="button"
+                        className="schedule-google-allday"
+                        onClick={() => setSelectedGoogleEvent(item)}
+                        title={item.title}
+                        key={`${item.calendar_id}:${item.id}`}
+                      >
+                        {item.title || "אירוע"}
+                      </button>
+                    ))}
                 </div>
               );
             })}
@@ -492,6 +594,7 @@ export default function Schedule() {
             {weekDays.map((day) => {
               const date = localDateKey(day);
               const daySessions = weekSessions.filter((session) => session.date === date);
+              const dayGoogle = google.events.filter((item) => !item.all_day && item.date === date);
               return (
                 <div
                   className={`schedule-day-column ${date === todayKey ? "today" : ""}`}
@@ -510,6 +613,19 @@ export default function Schedule() {
                     );
                   })}
                   <div className="schedule-events-layer">
+                    {dayGoogle.map((item) => (
+                      <button
+                        type="button"
+                        className={`schedule-event google ${item.busy ? "" : "free"}`}
+                        style={eventStyle(item)}
+                        onClick={() => setSelectedGoogleEvent(item)}
+                        title={`${item.title}, ${googleTimeText(item)}`}
+                        key={`${item.calendar_id}:${item.id}`}
+                      >
+                        <strong>{item.startTime} · {item.title || "אירוע"}</strong>
+                        {item.location && <span>{item.location}</span>}
+                      </button>
+                    ))}
                     {daySessions.map((session) => (
                       <button
                         type="button"
@@ -602,6 +718,28 @@ export default function Schedule() {
           </div>
         )}
       </section>
+
+      {selectedGoogleEvent && (
+        <div className="modal-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedGoogleEvent(null);
+        }}>
+          <div className="modal schedule-google-modal" role="dialog" aria-label="אירוע מיומן Google">
+            <div className="schedule-form-head">
+              <div>
+                <h3 className="modal-title">{selectedGoogleEvent.title || "אירוע"}</h3>
+                <p>{formatLongDate(selectedGoogleEvent.date)} · {googleTimeText(selectedGoogleEvent)}</p>
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelectedGoogleEvent(null)} aria-label="סגור">
+                ✕
+              </button>
+            </div>
+            {selectedGoogleEvent.location && <p className="schedule-google-modal-line">{selectedGoogleEvent.location}</p>}
+            <p className="schedule-google-modal-line muted">
+              מיומן Google. בשלב הזה משנים את האירוע ב-Google עצמו, והשינוי יופיע כאן.
+            </p>
+          </div>
+        </div>
+      )}
 
       {showForm && (
         <div className="modal-overlay" onMouseDown={(event) => {
@@ -740,6 +878,20 @@ export default function Schedule() {
             </div>
 
             {formError && <div className="schedule-form-error">{formError}</div>}
+            {googleWarning && (
+              <div className="schedule-google-warning" role="alert" ref={(node) => node?.scrollIntoView({ block: "nearest" })}>
+                <strong>ביומן Google יש כבר אירוע בזמן הזה</strong>
+                <span>{googleWarning.title || "אירוע"} · {googleTimeText(googleWarning)}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => handleSave(null, { ignoreGoogle: true })}
+                  disabled={actionsLocked}
+                >
+                  לקבוע בכל זאת
+                </button>
+              </div>
+            )}
 
             <div className="schedule-form-actions">
               <button
@@ -780,6 +932,13 @@ export function SessionRequestsView({ onPendingChange }) {
   const [loadError, setLoadError] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  // Requests reach at most 60 days ahead (025), so one read covers them all.
+  const [googleRange] = useState(() => {
+    const from = new Date();
+    from.setHours(0, 0, 0, 0);
+    return { from, to: addDays(from, 61) };
+  });
+  const google = useGoogleEvents(googleRange.from, googleRange.to);
 
   useEffect(() => {
     let active = true;
@@ -802,6 +961,7 @@ export function SessionRequestsView({ onPendingChange }) {
   }, [reloadKey]);
 
   async function refreshSessions() {
+    if (google.status === "ok") kickGoogleSync();
     try {
       const sessionRows = await fetchSessions();
       setSessions(sessionRows.map((row) => mapSession(row, trainees)));
@@ -829,6 +989,10 @@ export function SessionRequestsView({ onPendingChange }) {
           <SessionRequestsPanel
             trainees={trainees}
             hasConflict={(date, startTime, duration) => hasOverlap(date, startTime, duration, sessions)}
+            findGoogleConflict={(date, startTime, duration) => {
+              const conflict = findGoogleConflict(google.events, date, startTime, duration);
+              return conflict ? { title: conflict.title, time: googleTimeText(conflict) } : null;
+            }}
             onScheduled={refreshSessions}
             onDecided={onPendingChange}
           />

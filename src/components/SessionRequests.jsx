@@ -517,7 +517,7 @@ function HistoryCard({ request, name }) {
   );
 }
 
-export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDecided }) {
+export function SessionRequestsPanel({ trainees, hasConflict, findGoogleConflict, onScheduled, onDecided }) {
   const [pending, setPending] = useState({ rows: [], loading: true, error: "" });
   const [history, setHistory] = useState({ rows: [], hasMore: false, loading: true, loadingMore: false, error: "", moreError: "" });
   const [filter, setFilter] = useState("all");
@@ -525,6 +525,7 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
   const [dialog, setDialog] = useState(null);
   const [form, setForm] = useState(null);
   const [dialogError, setDialogError] = useState("");
+  const [googleWarning, setGoogleWarning] = useState(null);
   const [working, setWorking] = useState(false);
   const lockRef = useRef(false);
   // Only the latest history request may write to state (fast filter changes).
@@ -595,6 +596,7 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
     setDialog({ kind: "approve", request });
     setForm(approvalForm(traineeFor(request)));
     setDialogError("");
+    setGoogleWarning(null);
   }
 
   function openReject(request) {
@@ -606,6 +608,7 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
 
   function closeDialog() {
     if (working) return;
+    setGoogleWarning(null);
     setDialog(null);
     setForm(null);
     setDialogError("");
@@ -614,6 +617,7 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
   function handleField(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
     setDialogError("");
+    setGoogleWarning(null);
   }
 
   async function finishDecision(scheduled) {
@@ -625,8 +629,8 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
     if (scheduled) await onScheduled?.();
   }
 
-  async function handleApprove(event) {
-    event.preventDefault();
+  async function handleApprove(event, { ignoreGoogle = false } = {}) {
+    event?.preventDefault?.();
     if (lockRef.current || working) return;
     const { request } = dialog;
     const duration = Number(form.durationMinutes);
@@ -659,6 +663,16 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
       setDialogError("יש כבר אימון ביומן שחופף לשעה הזו. אפשר לדחות את הבקשה או לפנות קודם את היומן.");
       return;
     }
+    // A Google Calendar event at the same time warns; Roni may still approve.
+    if (!ignoreGoogle) {
+      const googleConflict = findGoogleConflict?.(request.requested_date, formatTime(request.requested_start_time), duration);
+      if (googleConflict) {
+        setDialogError("");
+        setGoogleWarning(googleConflict);
+        return;
+      }
+    }
+    setGoogleWarning(null);
 
     lockRef.current = true;
     setWorking(true);
@@ -926,6 +940,20 @@ export function SessionRequestsPanel({ trainees, hasConflict, onScheduled, onDec
             )}
 
             {dialogError && <div className="schedule-form-error">{dialogError}</div>}
+            {dialog.kind === "approve" && googleWarning && (
+              <div className="schedule-google-warning" role="alert" ref={(node) => node?.scrollIntoView({ block: "nearest" })}>
+                <strong>ביומן Google יש כבר אירוע בזמן הזה</strong>
+                <span>{googleWarning.title || "אירוע"} · {googleWarning.time}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => handleApprove(null, { ignoreGoogle: true })}
+                  disabled={working}
+                >
+                  לאשר בכל זאת
+                </button>
+              </div>
+            )}
 
             <div className="schedule-form-actions">
               <button

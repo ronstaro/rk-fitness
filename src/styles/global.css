@@ -1521,7 +1521,9 @@ body.ltr .today-card.warn-border { border-right: none; border-left: 3px solid #F
   .program-day-form-grid { grid-template-columns: 1fr; }
   .program-inline-form-actions .btn { flex: 1; justify-content: center; min-height: 40px; }
   .program-exercise-group { padding: 0 8px 4px; }
-  .program-group-header { gap: 8px; flex-wrap: wrap; }
+  .program-group-header { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  /* The title keeps the first line; the block's buttons go below it. */
+  .program-group-title { flex-basis: calc(100% - 130px); }
   .program-connector { margin: -10px 0; }
   .program-connector button { min-height: 32px; padding: 2px 14px; font-size: 12px; opacity: 1; }
 }

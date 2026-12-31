@@ -150,6 +150,36 @@ export function planOrder(exercises, orderedIds) {
   return { newOrders, changes };
 }
 
+// Makes room for a copy of `unit` right after it: the copies' orders, and the
+// order changes the following exercises need. Changes run from the day's end,
+// so a saved step never puts two exercises on one order. A day with ties or
+// unsorted orders is renumbered.
+export function planDuplicate(exercises, unit) {
+  const lastId = unit.exercises[unit.exercises.length - 1].id;
+  const strictlyIncreasing = exercises.every(
+    (item, index) => index === 0 || item.exercise_order > exercises[index - 1].exercise_order
+  );
+  const copyOrders = [];
+  const changes = [];
+  let previous = 0;
+  for (const item of exercises) {
+    const order = strictlyIncreasing
+      ? Math.max(item.exercise_order, previous + 1)
+      : previous + 1;
+    if (order !== item.exercise_order) {
+      changes.push({ id: item.id, exercise_order: order, previous_order: item.exercise_order });
+    }
+    previous = order;
+    if (item.id === lastId) {
+      for (let index = 0; index < unit.exercises.length; index += 1) {
+        previous += 1;
+        copyOrders.push(previous);
+      }
+    }
+  }
+  return { copyOrders, changes: changes.reverse() };
+}
+
 // The day's exercise ids after moving one unit (a standalone exercise or a
 // whole block) one place up (-1) or down (+1), over the neighbouring unit.
 export function moveUnitIds(exercises, unitIndex, direction) {

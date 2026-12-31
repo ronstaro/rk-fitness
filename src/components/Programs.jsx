@@ -16,6 +16,7 @@ import {
   deleteProgramExercise,
   fetchProgramDetails,
   fetchPrograms,
+  insertExerciseCopies,
   reorderProgramExercises,
   updateProgram,
   updateProgramDay,
@@ -32,6 +33,7 @@ import {
   groupLabel,
   moveMemberIds,
   moveUnitIds,
+  planDuplicate,
   planLink,
   planOrder,
   planUngroup,
@@ -1185,6 +1187,64 @@ export default function Programs({ initialTraineeId = "" }) {
     applyGroupChanges(day.id, planUngroup(unit), `group-ungroup-${unit.groupId}`);
   }
 
+  // Adds an independent copy of a block right below it, with its own block id.
+  async function handleDuplicateGroup(day, unit) {
+    if (actionKey || movingExercise.current) return;
+    const { copyOrders, changes } = planDuplicate(day.exercises, unit);
+    const groupId = globalThis.crypto.randomUUID();
+    const copies = unit.exercises.map((source, index) => ({
+      source,
+      id: globalThis.crypto.randomUUID(),
+      exercise_order: copyOrders[index],
+      exercise_group_id: groupId,
+    }));
+
+    movingExercise.current = true;
+    setActionKey(`group-duplicate-${unit.groupId}`);
+    setActionError("");
+    try {
+      await reorderProgramExercises(changes);
+      const saved = await insertExerciseCopies(copies);
+      const newOrders = new Map(changes.map((change) => [change.id, change.exercise_order]));
+      setDays((current) =>
+        current.map((item) =>
+          item.id === day.id
+            ? {
+                ...item,
+                exercises: [
+                  ...item.exercises.map((exercise) => ({
+                    ...exercise,
+                    exercise_order: newOrders.get(exercise.id) ?? exercise.exercise_order,
+                  })),
+                  ...saved,
+                ].sort((a, b) => a.exercise_order - b.exercise_order),
+              }
+            : item
+        )
+      );
+    } catch (error) {
+      console.error("Exercise group duplicate error:", error);
+      // The copy may have been saved even though the answer got lost, so the
+      // server is asked before Roni is told to try again.
+      let landed = false;
+      try {
+        const rows = await fetchProgramDetails(day.program_id);
+        landed = rows.some((item) =>
+          item.exercises.some((exercise) => exercise.id === copies[0].id)
+        );
+        setDays((current) => (current.some((item) => item.id === day.id) ? rows : current));
+      } catch (refreshError) {
+        console.error("Program refresh after duplicate failed:", refreshError);
+      }
+      if (!landed) {
+        setActionError(`לא ניתן לשכפל את ה${groupLabel(unit.exercises.length)}. נסה שוב.`);
+      }
+    } finally {
+      movingExercise.current = false;
+      setActionKey("");
+    }
+  }
+
   async function handleDeleteExercise(dayId, exercise) {
     const day = days.find((item) => item.id === dayId);
     const group = day ? findExerciseGroup(day.exercises, exercise.id) : null;
@@ -2058,6 +2118,16 @@ export default function Programs({ initialTraineeId = "" }) {
                 : " · בלי מנוחה"}
             </span>
           </div>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm program-group-ungroup"
+            onClick={() => handleDuplicateGroup(day, unit)}
+            disabled={busy || formOpen}
+            aria-label={`שכפול ${label}: ${names}`}
+            title="הוספת עותק מתחת לבלוק"
+          >
+            {groupBusy("group-duplicate") ? "משכפל…" : "שכפול"}
+          </button>
           <button
             type="button"
             className="btn btn-ghost btn-sm program-group-ungroup"

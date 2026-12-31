@@ -197,6 +197,27 @@ export async function deleteProgram(id) {
   if (error) throw error;  await removeUnusedDemoVideos(videoPaths);
 }
 
+// What a copy of an exercise takes from its source. The caller adds where the
+// copy goes: owner, workout type, order and block.
+function exerciseCopyFields(exercise) {
+  return {
+    name: exercise.name,
+    sets: exercise.sets,
+    reps: exercise.reps,
+    target_weight_kg: exercise.target_weight_kg ?? null,
+    target_rir: exercise.target_rir ?? null,
+    exercise_type: exercise.exercise_type,
+    target_speed_kmh: exercise.target_speed_kmh ?? null,
+    rest_seconds: exercise.rest_seconds ?? null,
+    notes: exercise.notes ?? null,
+    demo_video_url: exercise.demo_video_url ?? null,
+    demo_video_path: exercise.demo_video_path ?? null,
+    demo_video_uploaded_at: exercise.demo_video_path
+      ? exercise.demo_video_uploaded_at
+      : null,
+  };
+}
+
 // Copies a program's structure: every workout type and exercise, with their
 // order and targets. Nothing a trainee produced (logs, sets, execution videos,
 // feedback) lives in these tables, so none of it is copied. Day ids are made
@@ -230,21 +251,8 @@ export async function duplicateProgram(sourceProgramId, input) {
       day.exercises.map((exercise) => ({
         owner_id: created.owner_id,
         program_day_id: dayRows[index].id,
-        name: exercise.name,
+        ...exerciseCopyFields(exercise),
         exercise_order: exercise.exercise_order,
-        sets: exercise.sets,
-        reps: exercise.reps,
-        target_weight_kg: exercise.target_weight_kg ?? null,
-        target_rir: exercise.target_rir ?? null,
-        exercise_type: exercise.exercise_type,
-        target_speed_kmh: exercise.target_speed_kmh ?? null,
-        rest_seconds: exercise.rest_seconds ?? null,
-        notes: exercise.notes ?? null,
-        demo_video_url: exercise.demo_video_url ?? null,
-        demo_video_path: exercise.demo_video_path ?? null,
-        demo_video_uploaded_at: exercise.demo_video_path
-          ? exercise.demo_video_uploaded_at
-          : null,
         exercise_group_id: groupIds[exerciseIndex++],
       }))
     );
@@ -427,6 +435,30 @@ export async function applyExerciseGroupChanges(changes) {
     throw error;
   }
   return saved;
+}
+
+// Adds a copy of a block to its workout type. `copies` says, per source
+// exercise, the copy's id, order and block; the caller has already made room
+// for those orders. One insert, so there is never half a block. An uploaded
+// demo file is shared, as in duplicateProgram.
+export async function insertExerciseCopies(copies) {
+  const ownerId = await getBusinessOwnerId();
+  const { data, error } = await supabase
+    .from("program_exercises")
+    .insert(
+      copies.map(({ source, id, exercise_order, exercise_group_id }) => ({
+        ...exerciseCopyFields(source),
+        id,
+        owner_id: ownerId,
+        program_day_id: source.program_day_id,
+        exercise_order,
+        exercise_group_id,
+      }))
+    )
+    .select();
+
+  if (error) throw error;
+  return data;
 }
 
 export async function deleteProgramExercise(id) {
